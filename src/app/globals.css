@@ -853,19 +853,20 @@ button {
 
 .car-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin-bottom: 16px;
 }
 
 .car-tab {
   min-height: 46px;
+  padding: 6px 8px;
   border-radius: 14px;
   background: #ffffff;
   border: 2px solid var(--ink);
   box-shadow: 0 3px 0 var(--ink);
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
 }
 
 .car-tab.active {

@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import AmbientMotionCanvas from "./AmbientMotionCanvas";
+import CarViewer360 from "./CarViewer360";
 import IgnitionLoader from "./IgnitionLoader";
 import RamblaRushGame from "./RamblaRushGame";
 import { SITE_CONFIG, buildWhatsAppUrl } from "@/data/siteConfig";
@@ -41,7 +42,7 @@ const HYPE_EMOJIS = ["🔥", "⚡", "⭐", "🚀", "🧉", "🎉", "👏"];
 
 export default function LandingExperience() {
   const [loaded, setLoaded] = useState(false);
-  const [carView, setCarView] = useState<"exterior" | "interior">("exterior");
+  const [carView, setCarView] = useState<"360" | "interiorFront" | "interiorRear">("360");
   const [turboFlash, setTurboFlash] = useState(false);
   const [turboCount, setTurboCount] = useState(0);
   const [hypeCount, setHypeCount] = useState(148);
@@ -321,44 +322,57 @@ export default function LandingExperience() {
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={carView === "exterior"}
-                  className={`car-tab ${carView === "exterior" ? "active" : ""}`}
-                  onClick={() => setCarView("exterior")}
+                  aria-selected={carView === "360"}
+                  className={`car-tab ${carView === "360" ? "active" : ""}`}
+                  onClick={() => setCarView("360")}
                 >
-                  🚘 Exterior
+                  🔄 Vista 360°
                 </button>
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={carView === "interior"}
-                  className={`car-tab ${carView === "interior" ? "active" : ""}`}
-                  onClick={() => setCarView("interior")}
+                  aria-selected={carView === "interiorFront"}
+                  className={`car-tab ${carView === "interiorFront" ? "active" : ""}`}
+                  onClick={() => setCarView("interiorFront")}
                 >
-                  🛋️ Interior & 12.8&quot;
+                  🎛️ Tablero
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={carView === "interiorRear"}
+                  className={`car-tab ${carView === "interiorRear" ? "active" : ""}`}
+                  onClick={() => setCarView("interiorRear")}
+                >
+                  🛋️ Asientos
                 </button>
               </div>
 
-              <motion.div
-                key={carView}
-                className="car-stage"
-                initial={{ opacity: 0.4, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.28 }}
-              >
-                <img
-                  src={
-                    carView === "exterior"
-                      ? SITE_CONFIG.car.images.exterior
-                      : SITE_CONFIG.car.images.interior
-                  }
-                  alt={
-                    carView === "exterior"
-                      ? "Dongfeng Nammi 330 EU exterior"
-                      : "Dongfeng Nammi 330 EU interior con pantalla 12.8 pulgadas"
-                  }
-                  className="car-stage-img"
-                />
-              </motion.div>
+              {carView === "360" ? (
+                <CarViewer360 />
+              ) : (
+                <motion.div
+                  key={carView}
+                  className="car-stage"
+                  initial={{ opacity: 0.4, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <img
+                    src={
+                      carView === "interiorFront"
+                        ? SITE_CONFIG.car.images.interiorFront
+                        : SITE_CONFIG.car.images.interiorRear
+                    }
+                    alt={
+                      carView === "interiorFront"
+                        ? "Tablero acolchado blanco y pantalla 12.8 pulgadas del Dongfeng Nammi 330 EU"
+                        : "Plazas traseras en eco-cuero negro del Dongfeng Nammi 330 EU"
+                    }
+                    className="car-stage-img"
+                  />
+                </motion.div>
+              )}
 
               <div className="tele-grid">
                 {SITE_CONFIG.car.telemetry.map((t) => (

@@ -51,7 +51,8 @@ export const SITE_CONFIG = {
     tagline: "Hatchback 100% eléctrico · Puertas sin marco · Silencio total y confort premium.",
     images: {
       exterior: "/images/nammi-exterior.jpg",
-      interior: "/images/nammi-interior.jpg",
+      interiorFront: "/images/nammi-interior-front.png",
+      interiorRear: "/images/nammi-interior-rear.png",
     },
     telemetry: [
       { label: "AUTONOMÍA", value: "330 km", unit: "Batería LFP 31.4 kWh" },
