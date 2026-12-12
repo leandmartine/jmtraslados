@@ -6,6 +6,8 @@ import {
   ArrowRight,
   Car,
   ChevronDown,
+  CreditCard,
+  FileCheck2,
   Flame,
   Gamepad2,
   MapPin,
@@ -14,7 +16,6 @@ import {
   Sparkles,
   Star,
   Volume2,
-  Zap,
 } from "lucide-react";
 import AmbientMotionCanvas from "./AmbientMotionCanvas";
 import CarViewer360 from "./CarViewer360";
@@ -30,13 +31,13 @@ interface FloatingEmote {
 }
 
 const TICKER_ITEMS = [
+  "👋 JOSÉ MARTÍNEZ · TU CHOFER EN MONTEVIDEO",
   "⚡ DONGFENG NAMMI 330 EU · 100% ELÉCTRICO",
-  "✈️ AEROPUERTO DE CARRASCO 24/7",
+  "💳 CRÉDITO EN CUOTAS & DÉBITO CON POS",
+  "🧾 FACTURACIÓN ELECTRÓNICA DISPONIBLE",
   "⭐ 4.98 UBER · 4.99 CABIFY",
-  "📱 CARGADOR INALÁMBRICO + USB-C",
-  "🛡️ SEGURIDAD ADAS + 6 AIRBAGS",
-  "🎮 JUEGO PANTALLA DIVIDIDA A BORDO",
-  "🏖️ PUNTA DEL ESTE & INTERIOR",
+  "✈️ AEROPUERTO DE CARRASCO 24/7",
+  "🎮 MINIJUEGO A BORDO",
 ];
 
 const HYPE_EMOJIS = ["🔥", "⚡", "⭐", "🚀", "🧉", "🎉", "👏"];
@@ -67,7 +68,6 @@ export default function LandingExperience() {
       const ctx = new AC();
       const now = ctx.currentTime;
 
-      // 1) Chispa crujiente (ruido blanco con filtro bandpass descendente)
       const bufferSize = Math.floor(ctx.sampleRate * 0.24);
       const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
@@ -92,7 +92,6 @@ export default function LandingExperience() {
       noiseGain.connect(ctx.destination);
       whiteNoise.start(now);
 
-      // 2) Arco eléctrico / flash de voltaje (sawtooth rápido)
       const zapOsc = ctx.createOscillator();
       const zapGain = ctx.createGain();
       zapOsc.type = "sawtooth";
@@ -108,7 +107,6 @@ export default function LandingExperience() {
       zapOsc.start(now);
       zapOsc.stop(now + 0.25);
 
-      // 3) Sub-impacto eléctrico suave
       const subOsc = ctx.createOscillator();
       const subGain = ctx.createGain();
       subOsc.type = "sine";
@@ -169,20 +167,17 @@ export default function LandingExperience() {
         <header className="navbar">
           <div className="container navbar-inner">
             <a href="#inicio" className="brand-mark">
-              <motion.span
-                className="brand-badge"
-                whileTap={{ scale: 0.85, rotate: -12 }}
-              >
+              <motion.span className="brand-badge" whileTap={{ scale: 0.85, rotate: -12 }}>
                 ⚡
               </motion.span>
               <span>{SITE_CONFIG.brand}</span>
             </a>
 
             <nav className="nav-links" aria-label="Navegación principal">
-              <a href="#auto">Nammi 330 EU</a>
-              <a href="#juego">🎮 Jugar</a>
-              <a href="#chofer">El Chofer</a>
+              <a href="#chofer">Sobre Mí</a>
               <a href="#viajes">Privados</a>
+              <a href="#auto">El Auto</a>
+              <a href="#juego">🎮 Jugar</a>
               <a href="#faq">FAQ</a>
             </nav>
 
@@ -199,7 +194,7 @@ export default function LandingExperience() {
         </header>
 
         <main id="inicio">
-          {/* HERO MOBILE-FIRST */}
+          {/* 1. INICIO / HERO EN PRIMERA PERSONA */}
           <section className="hero">
             <div className="container hero-grid">
               <motion.div
@@ -212,19 +207,15 @@ export default function LandingExperience() {
                   animate={{ y: [0, -3, 0] }}
                   transition={{ repeat: Infinity, duration: 2.4, ease: "easeInOut" }}
                 >
-                  <span>⚡</span>
-                  <span>DONGFENG NAMMI 330 EU · MONTEVIDEO</span>
+                  <span>👋</span>
+                  <span>{SITE_CONFIG.hero.greeting.toUpperCase()}</span>
                 </motion.div>
 
                 <h1 className="hero-title">
-                  VIAJÁ EN MODO <span className="highlight-pill">ELÉCTRICO ⚡</span>
+                  BIENVENIDO A TU VIAJE <span className="highlight-pill">ELÉCTRICO ⚡</span>
                 </h1>
 
-                <p className="hero-subtitle">
-                  ¿Estás arriba del auto o querés agendar tu próximo viaje privado? Conocé el{" "}
-                  <strong>{SITE_CONFIG.car.model}</strong>, jugá a{" "}
-                  <strong>Rambla Rush</strong> en pantalla dividida y guardá mi WhatsApp en 1 toque.
-                </p>
+                <p className="hero-subtitle">{SITE_CONFIG.hero.intro}</p>
 
                 <div className="hero-actions">
                   <a
@@ -234,11 +225,11 @@ export default function LandingExperience() {
                     className="btn-primary"
                   >
                     <MessageCircle size={20} />
-                    Pedir Viaje por WhatsApp
+                    Agendar mi WhatsApp
                   </a>
                   <a href="#juego" className="btn-secondary">
                     <Gamepad2 size={20} />
-                    Jugar Ahora 🎮
+                    Jugar en el viaje 🎮
                   </a>
                 </div>
 
@@ -252,8 +243,8 @@ export default function LandingExperience() {
                     <div className="stat-pop-lbl">Viajes</div>
                   </motion.div>
                   <motion.div className="stat-pop" whileTap={{ scale: 0.94 }}>
-                    <div className="stat-pop-val">330 km</div>
-                    <div className="stat-pop-lbl">100% EV</div>
+                    <div className="stat-pop-val">POS 💳</div>
+                    <div className="stat-pop-lbl">+ Factura Elec.</div>
                   </motion.div>
                 </div>
               </motion.div>
@@ -346,153 +337,15 @@ export default function LandingExperience() {
             </div>
           </div>
 
-          {/* MINIJUEGO ARRIBA PARA MÁXIMA DOPAMINA */}
-          <section id="juego" className="section">
-            <div className="container">
-              <div className="section-header">
-                <span className="section-kicker">🎮 JUGÁ MIENTRAS VIAJÁS</span>
-                <h2 className="section-title">RAMBLA RUSH · DONGFENG NAMMI</h2>
-                <p className="section-desc">
-                  Pantalla dividida súper cómoda para celular: tocá izquierda o derecha y rompé el
-                  récord del auto.
-                </p>
-              </div>
-              <RamblaRushGame />
-            </div>
-          </section>
-
-          {/* SECCIÓN LA NAVE: DONGFENG NAMMI 330 EU */}
-          <section id="auto" className="section">
-            <div className="container">
-              <div className="section-header">
-                <span className="section-kicker">⚡ TU AUTO DE HOY</span>
-                <h2 className="section-title">{SITE_CONFIG.car.model}</h2>
-                <p className="section-desc">{SITE_CONFIG.car.tagline}</p>
-              </div>
-
-              <div className="car-tabs" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={carView === "360"}
-                  className={`car-tab ${carView === "360" ? "active" : ""}`}
-                  onClick={() => setCarView("360")}
-                >
-                  🔄 Vista 360°
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={carView === "interiorFront"}
-                  className={`car-tab ${carView === "interiorFront" ? "active" : ""}`}
-                  onClick={() => setCarView("interiorFront")}
-                >
-                  🎛️ Tablero
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={carView === "interiorRear"}
-                  className={`car-tab ${carView === "interiorRear" ? "active" : ""}`}
-                  onClick={() => setCarView("interiorRear")}
-                >
-                  🛋️ Asientos
-                </button>
-              </div>
-
-              {carView === "360" ? (
-                <CarViewer360 />
-              ) : (
-                <motion.div
-                  key={carView}
-                  className="car-stage"
-                  initial={{ opacity: 0.4, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.25 }}
-                >
-                  <img
-                    src={
-                      carView === "interiorFront"
-                        ? SITE_CONFIG.car.images.interiorFront
-                        : SITE_CONFIG.car.images.interiorRear
-                    }
-                    alt={
-                      carView === "interiorFront"
-                        ? "Tablero acolchado blanco y pantalla 12.8 pulgadas del Dongfeng Nammi 330 EU"
-                        : "Plazas traseras en eco-cuero negro del Dongfeng Nammi 330 EU"
-                    }
-                    className="car-stage-img"
-                  />
-                </motion.div>
-              )}
-
-              <div className="tele-grid">
-                {SITE_CONFIG.car.telemetry.map((t) => (
-                  <motion.div
-                    key={t.label}
-                    className="tele-box"
-                    whileHover={{ y: -3 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <div
-                      style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: "0.7rem",
-                        fontWeight: 700,
-                        color: "var(--ink-muted)",
-                      }}
-                    >
-                      {t.label}
-                    </div>
-                    <div
-                      style={{
-                        fontFamily: "var(--font-display)",
-                        fontSize: "1.35rem",
-                        fontWeight: 800,
-                        color: "var(--cyan-deep)",
-                        margin: "3px 0",
-                      }}
-                    >
-                      {t.value}
-                    </div>
-                    <div style={{ fontSize: "0.74rem", color: "var(--ink-soft)", fontWeight: 600 }}>
-                      {t.unit}
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-
-              <div className="features-grid">
-                {SITE_CONFIG.car.features.map((feat, idx) => (
-                  <motion.div
-                    key={feat.title}
-                    className="feature-row"
-                    initial={{ opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.3, delay: idx * 0.04 }}
-                  >
-                    <span style={{ fontSize: "1.55rem", lineHeight: 1 }}>{feat.emoji}</span>
-                    <div>
-                      <div style={{ fontWeight: 800, fontSize: "0.96rem", marginBottom: 3 }}>
-                        {feat.title}
-                      </div>
-                      <div style={{ fontSize: "0.86rem", color: "var(--ink-soft)", lineHeight: 1.48 }}>
-                        {feat.desc}
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* SECCIÓN EL CHOFER + UBER/CABIFY */}
+          {/* 2. EL CHOFER: JOSÉ MARTÍNEZ */}
           <section id="chofer" className="section">
             <div className="container">
               <div className="section-header">
-                <span className="section-kicker">👤 QUIÉN MANEJA</span>
-                <h2 className="section-title">TU CHOFER DE CONFIANZA</h2>
+                <span className="section-kicker">👤 SOBRE MÍ</span>
+                <h2 className="section-title">SOY {SITE_CONFIG.driver.fullName.toUpperCase()}</h2>
+                <p className="section-desc">
+                  Conocé quién te lleva y mis números reales en las plataformas.
+                </p>
               </div>
 
               <div className="driver-grid">
@@ -620,11 +473,7 @@ export default function LandingExperience() {
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                   {SITE_CONFIG.platforms.map((plat) => (
-                    <motion.div
-                      key={plat.id}
-                      className="pop-card"
-                      whileHover={{ y: -3 }}
-                    >
+                    <motion.div key={plat.id} className="pop-card" whileHover={{ y: -3 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                         <strong style={{ fontFamily: "var(--font-display)", fontSize: "1.35rem" }}>
                           {plat.emoji} {plat.name}
@@ -667,11 +516,11 @@ export default function LandingExperience() {
                   <div className="pop-card" style={{ background: "var(--volt)" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800 }}>
                       <Sparkles size={18} />
-                      <span>¿Te gustó el viaje por app?</span>
+                      <span>¿Te gustó viajar conmigo?</span>
                     </div>
                     <p style={{ fontSize: "0.88rem", marginTop: 5, lineHeight: 1.48 }}>
-                      Guardame directo para tu próximo vuelo o viaje privado sin depender del
-                      algoritmo.
+                      Guardá esta web o escribime por WhatsApp para coordinar directo tu próximo
+                      vuelo, evento o viaje privado.
                     </p>
                   </div>
                 </div>
@@ -679,14 +528,14 @@ export default function LandingExperience() {
             </div>
           </section>
 
-          {/* VIAJES PRIVADOS */}
+          {/* 3. VIAJES PRIVADOS + MEDIOS DE PAGO & FACTURACIÓN ELECTRÓNICA */}
           <section id="viajes" className="section">
             <div className="container">
               <div className="section-header">
-                <span className="section-kicker">🚀 RESERVA EN 1 TOQUE</span>
-                <h2 className="section-title">VIAJES PRIVADOS</h2>
+                <span className="section-kicker">🚀 RESERVA DIRECTA EN 1 TOQUE</span>
+                <h2 className="section-title">VIAJES PRIVADOS & SERVICIOS</h2>
                 <p className="section-desc">
-                  Tocá el destino y se abre WhatsApp listo para cotizar al toque.
+                  Elegí el tipo de traslado y se abre WhatsApp listo para cotizar al toque.
                 </p>
               </div>
 
@@ -740,6 +589,189 @@ export default function LandingExperience() {
                   </motion.a>
                 ))}
               </div>
+
+              {/* MEDIOS DE PAGO Y FACTURACIÓN ELECTRÓNICA */}
+              <div className="pop-card" style={{ marginTop: 18, background: "#ffffff" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                  <CreditCard size={20} color="#0284c7" />
+                  <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 800 }}>
+                    MEDIOS DE PAGO & FACTURACIÓN
+                  </h3>
+                </div>
+
+                <div className="tele-grid" style={{ marginTop: 0 }}>
+                  {SITE_CONFIG.paymentMethods.map((pm) => (
+                    <div key={pm.label} className="tele-box" style={{ background: "#f8fafc" }}>
+                      <div style={{ fontSize: "1.45rem" }}>{pm.emoji}</div>
+                      <div style={{ fontWeight: 800, fontSize: "0.86rem", marginTop: 4 }}>
+                        {pm.label}
+                      </div>
+                      <div style={{ fontSize: "0.72rem", color: "var(--ink-soft)", marginTop: 2 }}>
+                        {pm.detail}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div
+                  style={{
+                    marginTop: 14,
+                    padding: "12px 14px",
+                    borderRadius: 14,
+                    background: "#ecfccb",
+                    border: "2px solid var(--ink)",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    fontSize: "0.88rem",
+                    fontWeight: 700,
+                  }}
+                >
+                  <FileCheck2 size={20} style={{ flexShrink: 0 }} />
+                  <span>{SITE_CONFIG.electronicInvoiceNote}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. EL AUTO: DONGFENG NAMMI 330 EU */}
+          <section id="auto" className="section">
+            <div className="container">
+              <div className="section-header">
+                <span className="section-kicker">⚡ EL AUTO EN EL QUE VIAJÁS</span>
+                <h2 className="section-title">{SITE_CONFIG.car.model}</h2>
+                <p className="section-desc">{SITE_CONFIG.car.tagline}</p>
+              </div>
+
+              <div className="car-tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={carView === "360"}
+                  className={`car-tab ${carView === "360" ? "active" : ""}`}
+                  onClick={() => setCarView("360")}
+                >
+                  🔄 Vista 360°
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={carView === "interiorFront"}
+                  className={`car-tab ${carView === "interiorFront" ? "active" : ""}`}
+                  onClick={() => setCarView("interiorFront")}
+                >
+                  🎛️ Tablero
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={carView === "interiorRear"}
+                  className={`car-tab ${carView === "interiorRear" ? "active" : ""}`}
+                  onClick={() => setCarView("interiorRear")}
+                >
+                  🛋️ Asientos
+                </button>
+              </div>
+
+              {carView === "360" ? (
+                <CarViewer360 />
+              ) : (
+                <motion.div
+                  key={carView}
+                  className="car-stage"
+                  initial={{ opacity: 0.4, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <img
+                    src={
+                      carView === "interiorFront"
+                        ? SITE_CONFIG.car.images.interiorFront
+                        : SITE_CONFIG.car.images.interiorRear
+                    }
+                    alt={
+                      carView === "interiorFront"
+                        ? "Tablero acolchado blanco y pantalla 12.8 pulgadas del Dongfeng Nammi 330 EU"
+                        : "Plazas traseras en eco-cuero negro del Dongfeng Nammi 330 EU"
+                    }
+                    className="car-stage-img"
+                  />
+                </motion.div>
+              )}
+
+              <div className="tele-grid">
+                {SITE_CONFIG.car.telemetry.map((t) => (
+                  <motion.div
+                    key={t.label}
+                    className="tele-box"
+                    whileHover={{ y: -3 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <div
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.7rem",
+                        fontWeight: 700,
+                        color: "var(--ink-muted)",
+                      }}
+                    >
+                      {t.label}
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        fontSize: "1.35rem",
+                        fontWeight: 800,
+                        color: "var(--cyan-deep)",
+                        margin: "3px 0",
+                      }}
+                    >
+                      {t.value}
+                    </div>
+                    <div style={{ fontSize: "0.74rem", color: "var(--ink-soft)", fontWeight: 600 }}>
+                      {t.unit}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="features-grid">
+                {SITE_CONFIG.car.features.map((feat, idx) => (
+                  <motion.div
+                    key={feat.title}
+                    className="feature-row"
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.3, delay: idx * 0.04 }}
+                  >
+                    <span style={{ fontSize: "1.55rem", lineHeight: 1 }}>{feat.emoji}</span>
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: "0.96rem", marginBottom: 3 }}>
+                        {feat.title}
+                      </div>
+                      <div style={{ fontSize: "0.86rem", color: "var(--ink-soft)", lineHeight: 1.48 }}>
+                        {feat.desc}
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 5. MINIJUEGO */}
+          <section id="juego" className="section">
+            <div className="container">
+              <div className="section-header">
+                <span className="section-kicker">🎮 PASÁ EL RATO EN EL VIAJE</span>
+                <h2 className="section-title">RAMBLA RUSH · DONGFENG NAMMI</h2>
+                <p className="section-desc">
+                  Pantalla dividida súper cómoda para celular: tocá izquierda o derecha y rompé el
+                  récord del auto.
+                </p>
+              </div>
+              <RamblaRushGame />
             </div>
           </section>
 
@@ -753,7 +785,11 @@ export default function LandingExperience() {
 
               <div className="reviews-grid">
                 {SITE_CONFIG.reviews.map((rev) => (
-                  <div key={rev.name} className="pop-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}>
+                  <div
+                    key={rev.name}
+                    className="pop-card"
+                    style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}
+                  >
                     <div>
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                         <span style={{ color: "#f59e0b", letterSpacing: "0.08em" }}>
@@ -775,7 +811,7 @@ export default function LandingExperience() {
             </div>
           </section>
 
-          {/* FAQ */}
+          {/* 6. FAQ */}
           <section id="faq" className="section">
             <div className="container">
               <div className="section-header">
@@ -846,8 +882,8 @@ export default function LandingExperience() {
             }}
           >
             <div>
-              <strong style={{ color: "var(--ink)" }}>⚡ {SITE_CONFIG.brand}</strong> ·{" "}
-              {SITE_CONFIG.car.model} · {SITE_CONFIG.domain}
+              <strong style={{ color: "var(--ink)" }}>⚡ {SITE_CONFIG.driver.fullName}</strong> ·{" "}
+              {SITE_CONFIG.brand} · {SITE_CONFIG.domain}
             </div>
             <button
               type="button"
@@ -861,17 +897,17 @@ export default function LandingExperience() {
 
         {/* MOBILE DOCK */}
         <nav className="mobile-dock" aria-label="Accesos rápidos">
-          <a href="#juego" className="dock-item">
-            <Gamepad2 size={18} />
-            <span>Jugar</span>
+          <a href="#viajes" className="dock-item">
+            <MapPin size={18} />
+            <span>Privados</span>
           </a>
           <a href="#auto" className="dock-item">
             <Car size={18} />
             <span>Nammi</span>
           </a>
-          <a href="#viajes" className="dock-item">
-            <MapPin size={18} />
-            <span>Privados</span>
+          <a href="#juego" className="dock-item">
+            <Gamepad2 size={18} />
+            <span>Jugar</span>
           </a>
           <a
             href={buildWhatsAppUrl()}

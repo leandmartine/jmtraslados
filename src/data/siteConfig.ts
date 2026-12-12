@@ -6,13 +6,19 @@ export const SITE_CONFIG = {
   whatsappRaw: "59893356540",
   whatsappDisplay: "+598 93 356 540",
   whatsappDefaultMsg:
-    "Hola! Te escribo desde jmtraslados.app para consultar por un viaje privado en el Nammi ⚡🚗",
+    "Hola José! Te escribo desde jmtraslados.app para consultar por un viaje privado ⚡🚗",
+
+  hero: {
+    greeting: "¡Hola! Soy José Martínez, tu chofer.",
+    intro:
+      "Creé esta app para que pases un buen rato durante el viaje, conozcas un poco más sobre mí, el auto y los servicios, y ya te quede mi contacto a mano por si te gustó viajar conmigo y necesitás coordinar otro traslado a futuro.",
+  },
 
   driver: {
     shortName: "JM",
-    fullName: "Tu Chofer de Confianza", // TODO: reemplazar por nombre real de papá
-    role: "Chofer Uber & Cabify · Viajes Privados",
-    bio: "Más de 5 años manejando por Montevideo y rutas de Uruguay. Puntualidad reloj, manejo suave, cero estrés y la mejor onda en cada kilómetro. Ya sea que nos crucemos por app o reserves directo, viajás tranquilo en un eléctrico 0 km.",
+    fullName: "José Martínez",
+    role: "Tu Chofer · Uber, Cabify & Viajes Privados",
+    bio: "Hace más de 5 años que recorro Montevideo y rutas de todo Uruguay. Me enfoco en que cada viaje sea puntual, suave, seguro y con la mejor onda — ya sea con charla amena o en total tranquilidad si venís cansado. Si nos cruzamos por app o me escribís directo, viajás en un eléctrico 0 km impecable.",
     yearsDriving: "5+",
     completedTrips: "6.400+",
     punctuality: "99.8%",
@@ -20,7 +26,7 @@ export const SITE_CONFIG = {
       { emoji: "⚡", label: "100% Eléctrico" },
       { emoji: "🛡️", label: "Seguridad ADAS" },
       { emoji: "❄️", label: "Clima Automático" },
-      { emoji: "🧉", label: "Buena Onda" },
+      { emoji: "🧾", label: "Facturación Electrónica" },
     ],
   },
 
@@ -44,6 +50,15 @@ export const SITE_CONFIG = {
       emoji: "⚡",
     },
   ],
+
+  paymentMethods: [
+    { emoji: "💳", label: "Crédito en cuotas", detail: "Con POS a bordo" },
+    { emoji: "💳", label: "Débito", detail: "Con POS a bordo" },
+    { emoji: "🏦", label: "Transferencia", detail: "Bancos locales" },
+    { emoji: "💵", label: "Efectivo", detail: "Pesos o dólares" },
+  ],
+  electronicInvoiceNote:
+    "🧾 Contamos con facturación electrónica (ideal para viajes corporativos, empresas y rendición de viáticos).",
 
   car: {
     model: "Dongfeng Nammi 330 EU",
@@ -101,7 +116,7 @@ export const SITE_CONFIG = {
       title: "Aeropuerto de Carrasco",
       subtitle: "Sigo tu vuelo en vivo · Te espero en arribos",
       tag: "Más pedido",
-      msg: "Hola! Quiero cotizar un traslado privado al Aeropuerto de Carrasco ✈️",
+      msg: "Hola José! Quiero cotizar un traslado privado al Aeropuerto de Carrasco ✈️",
     },
     {
       id: "buquebus",
@@ -109,7 +124,7 @@ export const SITE_CONFIG = {
       title: "Puerto / Buquebus",
       subtitle: "Puntualidad exacta con tu embarque",
       tag: "Directo",
-      msg: "Hola! Quiero consultar por un traslado al Puerto / Buquebus ⛴️",
+      msg: "Hola José! Quiero consultar por un traslado al Puerto / Buquebus ⛴️",
     },
     {
       id: "punta",
@@ -117,15 +132,15 @@ export const SITE_CONFIG = {
       title: "Punta del Este / Este",
       subtitle: "Ida, vuelta o espera coordinada",
       tag: "Ruta",
-      msg: "Hola! Quiero cotizar un viaje privado hacia Punta del Este 🏖️",
+      msg: "Hola José! Quiero cotizar un viaje privado hacia Punta del Este 🏖️",
     },
     {
       id: "ejecutivo",
       emoji: "💼",
-      title: "Por Horas / Eventos",
-      subtitle: "Reuniones, casamientos o agenda completa",
-      tag: "VIP",
-      msg: "Hola! Necesito coordinar un traslado privado / por horas en Montevideo 💼",
+      title: "Por Horas / Corporativo",
+      subtitle: "Reuniones, eventos o agenda completa con factura electrónica",
+      tag: "Factura Electrónica",
+      msg: "Hola José! Necesito coordinar un traslado privado / corporativo en Montevideo 💼",
     },
   ],
 
@@ -135,7 +150,7 @@ export const SITE_CONFIG = {
       trip: "Aeropuerto → Pocitos",
       rating: 5,
       emoji: "✈️",
-      text: "Me tocó en Uber y le pedí el contacto al toque. El Nammi eléctrico es una locura de lindo y silencioso, llegó 10 minutos antes a las 5 AM.",
+      text: "Me tocó con José en Uber y le pedí el contacto al toque. El Nammi eléctrico es una locura de lindo y silencioso, llegó 10 minutos antes a las 5 AM.",
     },
     {
       name: "Federico R.",
@@ -149,26 +164,26 @@ export const SITE_CONFIG = {
       trip: "Montevideo → Punta del Este",
       rating: 5,
       emoji: "🏖️",
-      text: "Súper respetuoso, maneja impecable y el auto brilla de limpio. Ya quedó agendado como nuestro chofer fijo.",
+      text: "Súper respetuoso, maneja impecable y pude pagar con tarjeta con POS y pedir factura electrónica para la empresa. Chofer fijo.",
     },
   ],
 
   faqs: [
     {
-      q: "¿Cómo reservo un viaje privado directo?",
-      a: "Tocás WhatsApp, me pasás origen, destino, fecha y hora (texto, audio o pin de Maps) y te paso el estimado al toque.",
+      q: "¿Cómo reservo un viaje privado directo con José?",
+      a: "Tocás WhatsApp, me pasás origen, destino, fecha y hora (texto, audio o pin de Maps) y te paso un estimado al toque para coordinar.",
+    },
+    {
+      q: "¿Qué medios de pago aceptás y emitís factura?",
+      a: "Acepto tarjeta de crédito en cuotas y débito con POS a bordo, transferencia bancaria y efectivo (pesos o dólares). Además cuento con facturación electrónica.",
     },
     {
       q: "¿Qué pasa si mi vuelo se atrasa?",
-      a: "Me pasás el número de vuelo y lo voy siguiendo en tiempo real para esperarte justo cuando salís.",
-    },
-    {
-      q: "¿Qué medios de pago aceptás?",
-      a: "Efectivo (pesos o dólares), transferencia bancaria (BROU, Itaú, Santander, Prex) y Mercado Pago.",
+      a: "Me pasás el número de vuelo y lo voy siguiendo en tiempo real para esperarte justo cuando aterrizás.",
     },
     {
       q: "¿Hacés viajes fuera de Montevideo?",
-      a: "¡Sí! Aeropuerto, Ciudad de la Costa, Atlántida, Piriápolis, Punta del Este, Colonia y traslados especiales.",
+      a: "¡Sí! Aeropuerto, Ciudad de la Costa, Atlántida, Piriápolis, Punta del Este, Colonia y traslados especiales a todo el país.",
     },
   ],
 };
