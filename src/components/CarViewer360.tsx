@@ -1,27 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, RotateCw } from "lucide-react";
+import { ChevronLeft, ChevronRight, MapPin, Pause, Play, RotateCw } from "lucide-react";
 
 const FRAMES = [
-  { src: "/images/360/7.jpg", angle: "315°", label: "3/4 Frente" },
-  { src: "/images/360/0.jpg", angle: "0°", label: "Frente" },
-  { src: "/images/360/1.jpg", angle: "45°", label: "3/4 Der." },
-  { src: "/images/360/2.jpg", angle: "90°", label: "Perfil Der." },
-  { src: "/images/360/3.jpg", angle: "135°", label: "3/4 Trasera" },
-  { src: "/images/360/4.jpg", angle: "180°", label: "Trasera" },
-  { src: "/images/360/5.jpg", angle: "225°", label: "3/4 Izq." },
-  { src: "/images/360/6.jpg", angle: "270°", label: "Perfil Izq." },
+  { src: "/images/360/7.jpg", angle: "315°", label: "3/4 Izq.", place: "Aeropuerto de Carrasco ✈️" },
+  { src: "/images/360/0.jpg", angle: "0°", label: "Frente", place: "Letras de Montevideo 🇺🇾" },
+  { src: "/images/360/1.jpg", angle: "45°", label: "45° Frente", place: "Rambla de Pocitos 🌊" },
+  { src: "/images/360/2.jpg", angle: "90°", label: "Perfil Der.", place: "Plaza Independencia 🏛️" },
+  { src: "/images/360/3.jpg", angle: "135°", label: "3/4 Trasera", place: "Rambla de Carrasco 🌴" },
+  { src: "/images/360/4.jpg", angle: "180°", label: "Trasera", place: "Faro Punta Carretas 🗼" },
+  { src: "/images/360/5.jpg", angle: "225°", label: "3/4 Izq.", place: "Mercado del Puerto 🥩" },
+  { src: "/images/360/6.jpg", angle: "270°", label: "Perfil Izq.", place: "Estadio Centenario ⚽" },
 ];
 
+// Arranca fijo en 45° (index 2 = Rambla de Pocitos)
+const INITIAL_INDEX = 2;
+
 export default function CarViewer360() {
-  const [index, setIndex] = useState(0);
-  const [autoSpin, setAutoSpin] = useState(true);
+  const [index, setIndex] = useState(INITIAL_INDEX);
+  const [autoSpin, setAutoSpin] = useState(false);
   const [dragging, setDragging] = useState(false);
   const startX = useRef<number | null>(null);
   const accumX = useRef(0);
 
-  // Auto-spin smoothly when enabled and not dragging
   useEffect(() => {
     if (!autoSpin || dragging) return;
     const timer = setInterval(() => {
@@ -29,6 +31,11 @@ export default function CarViewer360() {
     }, 520);
     return () => clearInterval(timer);
   }, [autoSpin, dragging]);
+
+  const stepFrame = (delta: number) => {
+    setAutoSpin(false);
+    setIndex((prev) => (prev + delta + FRAMES.length) % FRAMES.length);
+  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     setAutoSpin(false);
@@ -44,7 +51,7 @@ export default function CarViewer360() {
     startX.current = e.clientX;
     accumX.current += dx;
 
-    const threshold = 34;
+    const threshold = 32;
     if (Math.abs(accumX.current) >= threshold) {
       const step = accumX.current > 0 ? 1 : -1;
       accumX.current = 0;
@@ -74,13 +81,12 @@ export default function CarViewer360() {
           background: "#e2e8f0",
         }}
       >
-        {/* Pre-render all frames stacked so rotation is 100% instant with zero flicker */}
         <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 10" }}>
           {FRAMES.map((frame, i) => (
             <img
               key={frame.src}
               src={frame.src}
-              alt={`Dongfeng Nammi 330 EU vista ${frame.label}`}
+              alt={`Dongfeng Nammi 330 EU ${frame.angle} en ${frame.place}`}
               draggable={false}
               style={{
                 position: "absolute",
@@ -96,16 +102,18 @@ export default function CarViewer360() {
           ))}
         </div>
 
-        {/* Top badge */}
+        {/* Top badges: ángulo + ubicación Montevideo */}
         <div
           style={{
             position: "absolute",
-            top: 12,
-            left: 12,
-            right: 12,
+            top: 10,
+            left: 10,
+            right: 10,
             display: "flex",
+            flexWrap: "wrap",
             justifyContent: "space-between",
             alignItems: "center",
+            gap: 6,
             pointerEvents: "none",
           }}
         >
@@ -116,7 +124,7 @@ export default function CarViewer360() {
               border: "2px solid var(--ink)",
               boxShadow: "0 3px 0 var(--ink)",
               borderRadius: 999,
-              padding: "4px 11px",
+              padding: "4px 10px",
               fontFamily: "var(--font-mono)",
               fontSize: "0.72rem",
               fontWeight: 800,
@@ -125,30 +133,35 @@ export default function CarViewer360() {
               gap: 5,
             }}
           >
-            <RotateCw size={13} /> VISTA 360° · {current.angle}
+            <RotateCw size={12} /> 360° · {current.angle}
           </span>
 
           <span
             style={{
-              background: "rgba(15, 23, 42, 0.8)",
-              color: "#ffffff",
+              background: "#ffffff",
+              color: "var(--ink)",
+              border: "2px solid var(--ink)",
+              boxShadow: "0 3px 0 var(--ink)",
               borderRadius: 999,
               padding: "4px 10px",
-              fontSize: "0.72rem",
-              fontWeight: 700,
+              fontSize: "0.74rem",
+              fontWeight: 800,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
             }}
           >
-            👆 Deslizá para girar
+            <MapPin size={12} /> {current.place}
           </span>
         </div>
 
-        {/* Bottom quick controls */}
+        {/* Bottom controls: flechas manuales + girar automático + 45° reset */}
         <div
           style={{
             position: "absolute",
-            left: 12,
-            right: 12,
-            bottom: 12,
+            left: 10,
+            right: 10,
+            bottom: 10,
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -156,6 +169,41 @@ export default function CarViewer360() {
           }}
           onPointerDown={(e) => e.stopPropagation()}
         >
+          <div style={{ display: "flex", gap: 6 }}>
+            <button
+              type="button"
+              onClick={() => stepFrame(-1)}
+              className="hud-pill"
+              aria-label="Girar a la izquierda"
+              style={{ pointerEvents: "auto", display: "grid", placeItems: "center", padding: "6px 9px" }}
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => stepFrame(1)}
+              className="hud-pill"
+              aria-label="Girar a la derecha"
+              style={{ pointerEvents: "auto", display: "grid", placeItems: "center", padding: "6px 9px" }}
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+
+          <span
+            style={{
+              background: "rgba(15, 23, 42, 0.78)",
+              color: "#ffffff",
+              borderRadius: 999,
+              padding: "5px 10px",
+              fontSize: "0.7rem",
+              fontWeight: 700,
+              pointerEvents: "none",
+            }}
+          >
+            👆 Arrastrá para girar
+          </span>
+
           <button
             type="button"
             onClick={() => setAutoSpin((v) => !v)}
@@ -164,37 +212,13 @@ export default function CarViewer360() {
               background: autoSpin ? "var(--cyan)" : "#ffffff",
               display: "inline-flex",
               alignItems: "center",
-              gap: 5,
+              gap: 4,
               pointerEvents: "auto",
             }}
           >
-            {autoSpin ? <Pause size={14} /> : <Play size={14} />}
-            {autoSpin ? "Pausar giro" : "Girar 360°"}
+            {autoSpin ? <Pause size={13} /> : <Play size={13} />}
+            {autoSpin ? "Pausar" : "Auto"}
           </button>
-
-          <div style={{ display: "flex", gap: 6 }}>
-            {[
-              { label: "Frente", idx: 1 },
-              { label: "Perfil", idx: 3 },
-              { label: "Trasera", idx: 5 },
-            ].map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => {
-                  setAutoSpin(false);
-                  setIndex(preset.idx);
-                }}
-                className="hud-pill"
-                style={{
-                  background: index === preset.idx ? "var(--volt)" : "#ffffff",
-                  pointerEvents: "auto",
-                }}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -211,7 +235,7 @@ export default function CarViewer360() {
           <button
             key={frame.angle}
             type="button"
-            aria-label={`Ver ángulo ${frame.angle}`}
+            aria-label={`Ver ángulo ${frame.angle} - ${frame.place}`}
             onClick={() => {
               setAutoSpin(false);
               setIndex(i);
