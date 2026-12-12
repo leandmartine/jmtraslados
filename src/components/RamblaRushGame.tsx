@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Maximize2, Minimize2, RotateCcw, Volume2, VolumeX, Zap } from "lucide-react";
+import { Maximize2, Minimize2, RotateCcw, Trophy, User, Volume2, VolumeX, Zap } from "lucide-react";
 import { buildWhatsAppUrl } from "@/data/siteConfig";
 
 type ItemKind = "bolt" | "mate" | "star" | "cone" | "car";
@@ -23,9 +23,32 @@ interface Particle {
   size: number;
 }
 
+interface RankingEntry {
+  id: string;
+  name: string;
+  score: number;
+  rank: string;
+  isCurrentSession?: boolean;
+}
+
 const LANE_COUNT = 3;
 const CANVAS_W = 400;
 const CANVAS_H = 500;
+const RANKING_STORAGE_KEY = "jm_nammi_ranking_v1";
+const SESSION_NAME_KEY = "jm_nammi_player_session";
+
+const DEFAULT_RANKING: RankingEntry[] = [
+  { id: "seed-1", name: "José M. (Chofer)", score: 1250, rank: "⚡ Copiloto Turbo VIP" },
+  { id: "seed-2", name: "Martina G.", score: 840, rank: "⚡ Copiloto Turbo VIP" },
+  { id: "seed-3", name: "Fede R.", score: 520, rank: "🧉 Pasajero 5 Estrellas" },
+];
+
+function getRankTitle(pts: number) {
+  if (pts >= 1500) return "🏆 Leyenda del Nammi";
+  if (pts >= 700) return "⚡ Copiloto Turbo VIP";
+  if (pts >= 250) return "🧉 Pasajero 5 Estrellas";
+  return "🚗 Recién Subido";
+}
 
 export default function RamblaRushGame() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -36,6 +59,18 @@ export default function RamblaRushGame() {
   const [soundOn, setSoundOn] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
   const [flashSide, setFlashSide] = useState<"left" | "right" | null>(null);
+
+  // Ranking & session player name
+  const [ranking, setRanking] = useState<RankingEntry[]>(DEFAULT_RANKING);
+  const [playerName, setPlayerName] = useState<string>("");
+  const [nameInput, setNameInput] = useState<string>("");
+  const [pendingScore, setPendingScore] = useState<number | null>(null);
+  const [lastSavedPos, setLastSavedPos] = useState<number | null>(null);
+
+  const playerNameRef = useRef<string>("");
+  useEffect(() => {
+    playerNameRef.current = playerName;
+  }, [playerName]);
 
   const stateRef = useRef({
     running: false,
@@ -59,14 +94,106 @@ export default function RamblaRushGame() {
     stateRef.current.soundOn = soundOn;
   }, [soundOn]);
 
+  // Load saved ranking & session name
   useEffect(() => {
     try {
-      const saved = Number(localStorage.getItem("jm_nammi_best") || "0");
-      if (saved > 0) setBestScore(saved);
+      const savedBest = Number(localStorage.getItem("jm_nammi_best") || "0");
+      if (savedBest > 0) setBestScore(savedBest);
+
+      const rawRanking = localStorage.getItem(RANKING_STORAGE_KEY);
+      if (rawRanking) {
+        const parsed = JSON.parse(rawRanking) as RankingEntry[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setRanking(parsed);
+        }
+      }
+
+      const sessionName = sessionStorage.getItem(SESSION_NAME_KEY);
+      if (sessionName) {
+        setPlayerName(sessionName);
+        playerNameRef.current = sessionName;
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const saveScoreToRanking = useCallback((name: string, finalScore: number) => {
+    const cleanName = name.trim().slice(0, 22);
+    if (!cleanName) return;
+
+    setRanking((prev) => {
+      const normalized = cleanName.toLowerCase();
+      const existingIdx = prev.findIndex((e) => e.name.toLowerCase() === normalized);
+      let updated: RankingEntry[];
+
+      if (existingIdx >= 0) {
+        const existing = prev[existingIdx];
+        const bestForPlayer = Math.max(existing.score, finalScore);
+        updated = prev.map((item, idx) =>
+          idx === existingIdx
+            ? {
+                ...item,
+                name: cleanName,
+                score: bestForPlayer,
+                rank: getRankTitle(bestForPlayer),
+                isCurrentSession: true,
+              }
+            : { ...item, isCurrentSession: false }
+        );
+      } else {
+        updated = [
+          ...prev.map((item) => ({ ...item, isCurrentSession: false })),
+          {
+            id: `p-${Date.now()}`,
+            name: cleanName,
+            score: finalScore,
+            rank: getRankTitle(finalScore),
+            isCurrentSession: true,
+          },
+        ];
+      }
+
+      updated.sort((a, b) => b.score - a.score);
+      const topList = updated.slice(0, 8);
+
+      const pos = topList.findIndex((e) => e.name.toLowerCase() === normalized);
+      setLastSavedPos(pos >= 0 ? pos + 1 : null);
+
+      try {
+        localStorage.setItem(RANKING_STORAGE_KEY, JSON.stringify(topList));
+      } catch {
+        // ignore
+      }
+      return topList;
+    });
+  }, []);
+
+  const handleNameSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = nameInput.trim();
+    if (!clean || pendingScore === null) return;
+    setPlayerName(clean);
+    playerNameRef.current = clean;
+    try {
+      sessionStorage.setItem(SESSION_NAME_KEY, clean);
     } catch {
       // ignore
     }
-  }, []);
+    saveScoreToRanking(clean, pendingScore);
+    setPendingScore(null);
+  };
+
+  const handleChangePlayer = () => {
+    setPlayerName("");
+    playerNameRef.current = "";
+    setNameInput("");
+    try {
+      sessionStorage.removeItem(SESSION_NAME_KEY);
+    } catch {
+      // ignore
+    }
+  };
 
   const vibrate = (ms: number) => {
     if (typeof navigator !== "undefined" && "vibrate" in navigator) {
@@ -133,6 +260,8 @@ export default function RamblaRushGame() {
     s.lastSpawn = performance.now();
     setScore(0);
     setCombo(1);
+    setPendingScore(null);
+    setLastSavedPos(null);
     setGameState("playing");
     playTone(540, 0.14, "triangle");
     vibrate(25);
@@ -192,23 +321,20 @@ export default function RamblaRushGame() {
         s.shake *= 0.85;
       }
 
-      // Daylight sunny Rambla: Rio de la Plata on left, sunny promenade on right
+      // Daylight sunny Rambla
       ctx.fillStyle = "#38bdf8";
       ctx.fillRect(0, 0, roadLeft, CANVAS_H);
 
       ctx.fillStyle = "#fde68a";
       ctx.fillRect(roadLeft + roadWidth, 0, CANVAS_W - (roadLeft + roadWidth), CANVAS_H);
 
-      // Road asphalt (clean slate)
       ctx.fillStyle = "#334155";
       ctx.fillRect(roadLeft, 0, roadWidth, CANVAS_H);
 
-      // Crisp road borders
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(roadLeft, 0, 4, CANVAS_H);
       ctx.fillRect(roadLeft + roadWidth - 4, 0, 4, CANVAS_H);
 
-      // Moving lane dashes + passing palm trees on right
       if (s.running) {
         s.roadOffset = (s.roadOffset + s.speed * 1.65) % 64;
       }
@@ -225,7 +351,6 @@ export default function RamblaRushGame() {
       }
       ctx.setLineDash([]);
 
-      // Palm trees & water waves scrolling
       ctx.font = "22px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -235,7 +360,6 @@ export default function RamblaRushGame() {
         ctx.fillText("🌊", 26, (py + 50) % (CANVAS_H + 40));
       }
 
-      // Game logic
       if (s.running) {
         s.speed = Math.min(10.8, s.speed + 0.002);
         s.score += 0.22 * s.combo;
@@ -312,6 +436,13 @@ export default function RamblaRushGame() {
                   }
                   return nextBest;
                 });
+
+                // Primera vez que muere en la sesión → pedir nombre; si ya tiene, guardar auto
+                if (playerNameRef.current) {
+                  saveScoreToRanking(playerNameRef.current, finalScore);
+                } else {
+                  setPendingScore(finalScore);
+                }
               }
             }
           } else if (ent.y < CANVAS_H + 50) {
@@ -324,7 +455,6 @@ export default function RamblaRushGame() {
         if (s.combo !== combo) setCombo(s.combo);
       }
 
-      // Entities (big & crisp for mobile visibility)
       for (const ent of s.entities) {
         const ex = getLaneCenter(ent.lane);
         if (ent.kind === "bolt" || ent.kind === "mate" || ent.kind === "star") {
@@ -352,17 +482,15 @@ export default function RamblaRushGame() {
         ctx.fillText(icon, ex, ent.y);
       }
 
-      // Draw Dongfeng Nammi 330 EU (White pearl body + Black floating roof!)
+      // Dongfeng Nammi 330 EU top-down
       const cx = s.carX;
       const hasShield = now < s.shieldUntil;
 
-      // Shadow under car
       ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
       ctx.beginPath();
       ctx.roundRect(cx - 24, carY - 32, 48, 72, 14);
       ctx.fill();
 
-      // Pearl white body
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = hasShield ? "#ffb800" : "#0f172a";
       ctx.lineWidth = hasShield ? 3.5 : 2.5;
@@ -371,17 +499,14 @@ export default function RamblaRushGame() {
       ctx.fill();
       ctx.stroke();
 
-      // Distinctive black floating roof of the Nammi
       ctx.fillStyle = "#0f172a";
       ctx.beginPath();
       ctx.roundRect(cx - 17, carY - 14, 34, 34, 8);
       ctx.fill();
 
-      // LED lightbar front
       ctx.fillStyle = "#00c2ff";
       ctx.fillRect(cx - 17, carY - 34, 34, 4);
 
-      // Tail lights
       ctx.fillStyle = "#ff5c39";
       ctx.fillRect(cx - 16, carY + 28, 10, 4);
       ctx.fillRect(cx + 6, carY + 28, 10, 4);
@@ -394,7 +519,6 @@ export default function RamblaRushGame() {
         ctx.stroke();
       }
 
-      // Particles
       const alive: Particle[] = [];
       for (const p of s.particles) {
         p.x += p.vx;
@@ -424,168 +548,329 @@ export default function RamblaRushGame() {
 
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [combo, playTone, score]);
+  }, [combo, playTone, saveScoreToRanking, score]);
 
-  const rank =
-    score >= 1500
-      ? "🏆 Leyenda del Nammi"
-      : score >= 700
-        ? "⚡ Copiloto Turbo VIP"
-        : score >= 250
-          ? "🧉 Pasajero 5 Estrellas"
-          : "🚗 Recién Subido";
+  const rank = getRankTitle(score);
+  const needsName = gameState === "gameover" && pendingScore !== null && !playerName;
 
   return (
-    <div className={`game-shell ${fullscreen ? "fullscreen" : ""}`}>
-      <div className="game-toolbar">
-        <div>
-          <span className="section-kicker" style={{ marginBottom: 0 }}>
-            🎮 RAMBLA RUSH · PANTALLA DIVIDIDA
-          </span>
-        </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button
-            type="button"
-            onClick={() => setSoundOn((v) => !v)}
-            className="hud-pill"
-            aria-label="Sonido"
-          >
-            {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
-          </button>
-          <button
-            type="button"
-            onClick={() => setFullscreen((v) => !v)}
-            className="hud-pill"
-            style={{ background: "var(--volt)", display: "inline-flex", alignItems: "center", gap: 5 }}
-          >
-            {fullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-            <span>{fullscreen ? "Salir" : "Pantalla Completa"}</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="game-stage-wrap">
-        <canvas ref={canvasRef} width={CANVAS_W} height={CANVAS_H} className="game-canvas" />
-
-        {/* HUD */}
-        <div className="game-hud-top">
-          <div className="hud-pill">⚡ {score}</div>
-          <div className="hud-pill" style={{ background: "var(--cyan)" }}>
-            x{combo}
+    <div>
+      <div className={`game-shell ${fullscreen ? "fullscreen" : ""}`}>
+        <div className="game-toolbar">
+          <div>
+            <span className="section-kicker" style={{ marginBottom: 0 }}>
+              🎮 RAMBLA RUSH · PANTALLA DIVIDIDA
+            </span>
           </div>
-          <div className="hud-pill" style={{ background: "var(--volt)" }}>
-            🏆 {bestScore}
-          </div>
-        </div>
-
-        {/* SPLIT-SCREEN TOUCH CONTROLS */}
-        {gameState === "playing" && (
-          <div className="split-touch-layer">
+          <div style={{ display: "flex", gap: 8 }}>
             <button
               type="button"
-              className={`split-zone split-zone-left ${flashSide === "left" ? "flash" : ""}`}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                moveLane(-1);
-              }}
-              aria-label="Tocar izquierda para doblar a la izquierda"
+              onClick={() => setSoundOn((v) => !v)}
+              className="hud-pill"
+              aria-label="Sonido"
             >
-              <span className="split-hint-pill">⬅️ TOCÁ IZQ</span>
+              {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
             </button>
             <button
               type="button"
-              className={`split-zone split-zone-right ${flashSide === "right" ? "flash" : ""}`}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                moveLane(1);
-              }}
-              aria-label="Tocar derecha para doblar a la derecha"
+              onClick={() => setFullscreen((v) => !v)}
+              className="hud-pill"
+              style={{ background: "var(--volt)", display: "inline-flex", alignItems: "center", gap: 5 }}
             >
-              <span className="split-hint-pill">TOCÁ DER ➡️</span>
+              {fullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+              <span>{fullscreen ? "Salir" : "Pantalla Completa"}</span>
             </button>
           </div>
-        )}
+        </div>
 
-        {gameState === "idle" && (
-          <div className="game-overlay">
-            <div style={{ fontSize: "2.6rem" }}>🚗⚡🌴</div>
-            <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.6rem", fontWeight: 800 }}>
-              MANEJÁ EL NAMMI EN LA RAMBLA
-            </h3>
-            <p style={{ color: "var(--ink-soft)", fontSize: "0.9rem", maxWidth: 280 }}>
-              <strong>Súper fácil en el celu:</strong> tocá la <strong>mitad izquierda</strong> o{" "}
-              <strong>mitad derecha</strong> de la pantalla para esquivar y juntar ⚡ y 🧉.
-            </p>
-            <button
-              type="button"
-              id="start-rambla-game"
-              className="btn-primary"
-              onClick={startGame}
-            >
-              <Zap size={18} /> ARRANCAR YA
-            </button>
-          </div>
-        )}
+        <div className="game-stage-wrap">
+          <canvas ref={canvasRef} width={CANVAS_W} height={CANVAS_H} className="game-canvas" />
 
-        {gameState === "gameover" && (
-          <div className="game-overlay">
-            <div style={{ fontSize: "2.2rem" }}>🏁</div>
-            <div
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "2.2rem",
-                fontWeight: 800,
-              }}
-            >
-              {score} PTS
+          <div className="game-hud-top">
+            <div className="hud-pill">⚡ {score}</div>
+            <div className="hud-pill" style={{ background: "var(--cyan)" }}>
+              x{combo}
             </div>
-            <div
-              style={{
-                fontWeight: 800,
-                background: "var(--volt)",
-                border: "2px solid var(--ink)",
-                borderRadius: 999,
-                padding: "4px 12px",
-                fontSize: "0.86rem",
-              }}
-            >
-              {rank}
+            <div className="hud-pill" style={{ background: "var(--volt)" }}>
+              🏆 {bestScore}
             </div>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
-              <button type="button" className="btn-primary" onClick={startGame}>
-                <RotateCcw size={17} /> Jugar otra vez
-              </button>
-              <a
-                href={buildWhatsAppUrl(
-                  `Hola! Hice ${score} puntos (${rank}) manejando el Nammi en jmtraslados.app ⚡🎮`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-secondary"
+          </div>
+
+          {gameState === "playing" && (
+            <div className="split-touch-layer">
+              <button
+                type="button"
+                className={`split-zone split-zone-left ${flashSide === "left" ? "flash" : ""}`}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  moveLane(-1);
+                }}
+                aria-label="Tocar izquierda para doblar a la izquierda"
               >
-                💬 Mandar récord
-              </a>
+                <span className="split-hint-pill">⬅️ TOCÁ IZQ</span>
+              </button>
+              <button
+                type="button"
+                className={`split-zone split-zone-right ${flashSide === "right" ? "flash" : ""}`}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  moveLane(1);
+                }}
+                aria-label="Tocar derecha para doblar a la derecha"
+              >
+                <span className="split-hint-pill">TOCÁ DER ➡️</span>
+              </button>
             </div>
+          )}
+
+          {gameState === "idle" && (
+            <div className="game-overlay">
+              <div style={{ fontSize: "2.6rem" }}>🚗⚡🌴</div>
+              <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.6rem", fontWeight: 800 }}>
+                MANEJÁ EL NAMMI EN LA RAMBLA
+              </h3>
+              <p style={{ color: "var(--ink-soft)", fontSize: "0.9rem", maxWidth: 280 }}>
+                <strong>Súper fácil en el celu:</strong> tocá la <strong>mitad izquierda</strong> o{" "}
+                <strong>mitad derecha</strong> de la pantalla para esquivar y juntar ⚡ y 🧉.
+              </p>
+              <button
+                type="button"
+                id="start-rambla-game"
+                className="btn-primary"
+                onClick={startGame}
+              >
+                <Zap size={18} /> ARRANCAR YA
+              </button>
+            </div>
+          )}
+
+          {gameState === "gameover" && (
+            <div className="game-overlay">
+              <div style={{ fontSize: "2rem" }}>🏁</div>
+              <div
+                style={{
+                  fontFamily: "var(--font-display)",
+                  fontSize: "2.1rem",
+                  fontWeight: 800,
+                }}
+              >
+                {score} PTS
+              </div>
+              <div
+                style={{
+                  fontWeight: 800,
+                  background: "var(--volt)",
+                  border: "2px solid var(--ink)",
+                  borderRadius: 999,
+                  padding: "4px 12px",
+                  fontSize: "0.84rem",
+                }}
+              >
+                {rank}
+              </div>
+
+              {needsName ? (
+                <form
+                  onSubmit={handleNameSubmit}
+                  style={{
+                    width: "100%",
+                    maxWidth: 280,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 8,
+                    marginTop: 4,
+                  }}
+                >
+                  <label
+                    htmlFor="player-name-input"
+                    style={{ fontSize: "0.84rem", fontWeight: 800, color: "var(--ink)" }}
+                  >
+                    🏆 ¡Anotate en el Ranking del Nammi!
+                  </label>
+                  <input
+                    id="player-name-input"
+                    type="text"
+                    maxLength={22}
+                    placeholder="Tu nombre o apodo..."
+                    value={nameInput}
+                    onChange={(e) => setNameInput(e.target.value)}
+                    autoFocus
+                    style={{
+                      width: "100%",
+                      padding: "12px 14px",
+                      borderRadius: 14,
+                      border: "2.5px solid var(--ink)",
+                      background: "#ffffff",
+                      fontSize: "0.95rem",
+                      fontWeight: 700,
+                      color: "var(--ink)",
+                      outline: "none",
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    className="btn-primary"
+                    style={{ minHeight: 46, padding: "10px 16px", fontSize: "0.92rem" }}
+                  >
+                    <Trophy size={16} /> Guardar en el Ranking
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingScore(null)}
+                    style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--ink-soft)" }}
+                  >
+                    Omitir por ahora
+                  </button>
+                </form>
+              ) : (
+                <>
+                  {playerName && lastSavedPos && (
+                    <div style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--cyan-deep)" }}>
+                      ✅ Guardado como {playerName} · Puesto #{lastSavedPos}
+                    </div>
+                  )}
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+                    <button type="button" className="btn-primary" onClick={startGame}>
+                      <RotateCcw size={17} /> Jugar otra vez
+                    </button>
+                    <a
+                      href={buildWhatsAppUrl(
+                        `Hola José! Soy ${playerName || "un pasajero"} e hice ${score} puntos (${rank}) manejando el Nammi en jmtraslados.app ⚡🎮`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-secondary"
+                    >
+                      💬 Mandar récord
+                    </a>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        {!fullscreen && (
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: 8,
+              marginTop: 12,
+              fontSize: "0.8rem",
+              fontWeight: 700,
+            }}
+          >
+            <span className="hud-pill">⚡ +35 pts</span>
+            <span className="hud-pill">🧉 +60 pts</span>
+            <span className="hud-pill">⭐ Escudo 5s</span>
+            <span className="hud-pill">🚧 Esquivá</span>
           </div>
         )}
       </div>
 
+      {/* RANKING DEL AUTO */}
       {!fullscreen && (
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            gap: 8,
-            marginTop: 12,
-            fontSize: "0.8rem",
-            fontWeight: 700,
-          }}
-        >
-          <span className="hud-pill">⚡ +35 pts</span>
-          <span className="hud-pill">🧉 +60 pts</span>
-          <span className="hud-pill">⭐ Escudo 5s</span>
-          <span className="hud-pill">🚧 Esquivá</span>
+        <div className="pop-card" style={{ marginTop: 16 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              marginBottom: 14,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Trophy size={20} color="#f59e0b" />
+              <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 800 }}>
+                RANKING DEL NAMMI 🏆
+              </h3>
+            </div>
+
+            {playerName && (
+              <button
+                type="button"
+                onClick={handleChangePlayer}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                  fontSize: "0.78rem",
+                  fontWeight: 800,
+                  color: "var(--cyan-deep)",
+                }}
+              >
+                <User size={14} /> {playerName} (cambiar)
+              </button>
+            )}
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {ranking.map((entry, idx) => {
+              const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+              const isMe =
+                playerName && entry.name.toLowerCase() === playerName.toLowerCase();
+              return (
+                <div
+                  key={entry.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    padding: "10px 14px",
+                    borderRadius: 14,
+                    background: isMe ? "var(--volt)" : "#f8fafc",
+                    border: "2px solid var(--ink)",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                    <span
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontWeight: 800,
+                        fontSize: idx < 3 ? "1.2rem" : "0.9rem",
+                        width: 28,
+                        textAlign: "center",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {medal}
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <div
+                        style={{
+                          fontWeight: 800,
+                          fontSize: "0.92rem",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {entry.name} {isMe ? "(Vos)" : ""}
+                      </div>
+                      <div style={{ fontSize: "0.72rem", color: "var(--ink-soft)", fontWeight: 600 }}>
+                        {entry.rank}
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontWeight: 800,
+                      fontSize: "0.96rem",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {entry.score} pts
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
