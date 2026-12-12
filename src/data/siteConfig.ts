@@ -18,10 +18,15 @@ export const SITE_CONFIG = {
     shortName: "JM",
     fullName: "José Martínez",
     role: "Tu Chofer · Uber, Cabify & Viajes Privados",
-    bio: "Hace más de 5 años que recorro Montevideo y rutas de todo Uruguay. Me enfoco en que cada viaje sea puntual, suave, seguro y con la mejor onda — ya sea con charla amena o en total tranquilidad si venís cansado. Si nos cruzamos por app o me escribís directo, viajás en un eléctrico 0 km impecable.",
-    yearsDriving: "5+",
+    bio: "Me gusta que cada viaje sea un momento tranquilo y agradable. Te recibo con buena onda, manejo suave y respeto tu ritmo: si tenés ganas de charlar, charlamos; si venís cansado o trabajando, viajás en total silencio y comodidad. Trabajo con seriedad y prolijidad para que siempre te sientas seguro y bien cuidado arriba del auto.",
     completedTrips: "6.400+",
     punctuality: "99.8%",
+    credentials: [
+      { emoji: "🏛️", title: "Registro IMM al día", desc: "Habilitado para transporte de pasajeros" },
+      { emoji: "🛡️", title: "Seguro Total + Resp. Civil", desc: "Cobertura completa vigente" },
+      { emoji: "📋", title: "DGI y BPS al día", desc: "Empresa formal · Facturación electrónica" },
+      { emoji: "🔧", title: "Services oficiales", desc: "Mantenimiento oficial del Dongfeng Nammi" },
+    ],
     badges: [
       { emoji: "⚡", label: "100% Eléctrico" },
       { emoji: "🛡️", label: "Seguridad ADAS" },

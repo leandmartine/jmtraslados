@@ -384,9 +384,44 @@ export default function LandingExperience() {
                     </div>
                   </div>
 
-                  <p style={{ color: "var(--ink-soft)", lineHeight: 1.6, fontSize: "0.95rem", marginBottom: 16 }}>
+                  <p style={{ color: "var(--ink-soft)", lineHeight: 1.65, fontSize: "0.96rem", marginBottom: 16 }}>
                     {SITE_CONFIG.driver.bio}
                   </p>
+
+                  {/* HABILITACIONES Y SEGURIDAD AL DÍA */}
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                      gap: 10,
+                      marginBottom: 18,
+                    }}
+                  >
+                    {SITE_CONFIG.driver.credentials.map((cred) => (
+                      <div
+                        key={cred.title}
+                        style={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: 9,
+                          padding: "10px 12px",
+                          borderRadius: 14,
+                          background: "#f0fdf4",
+                          border: "1.5px solid var(--ink)",
+                        }}
+                      >
+                        <span style={{ fontSize: "1.25rem", lineHeight: 1.1 }}>{cred.emoji}</span>
+                        <div>
+                          <div style={{ fontWeight: 800, fontSize: "0.84rem", color: "var(--ink)" }}>
+                            ✓ {cred.title}
+                          </div>
+                          <div style={{ fontSize: "0.74rem", color: "var(--ink-soft)", marginTop: 2 }}>
+                            {cred.desc}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
 
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
                     {SITE_CONFIG.driver.badges.map((b) => (
