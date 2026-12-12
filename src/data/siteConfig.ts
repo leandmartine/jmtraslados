@@ -3,8 +3,8 @@ export const SITE_CONFIG = {
   brand: "JM TRASLADOS",
   domain: "jmtraslados.app",
   city: "Montevideo, Uruguay",
-  whatsappRaw: "59893356540",
-  whatsappDisplay: "+598 93 356 540",
+  whatsappRaw: "59893366540",
+  whatsappDisplay: "+598 93 366 540",
   whatsappDefaultMsg:
     "Hola José! Te escribo desde jmtraslados.app para consultar por un viaje privado ⚡🚗",
 
