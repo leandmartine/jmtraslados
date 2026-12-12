@@ -7,30 +7,32 @@ interface IgnitionLoaderProps {
   onComplete: () => void;
 }
 
+const STEPS = [
+  "🔋 BATERÍA LFP AL 100%...",
+  "❄️ CLIMA AUTOMÁTICO LISTO...",
+  "⚡ ¡NOS FUIMOS EN EL NAMMI! 🚀",
+];
+
 export default function IgnitionLoader({ onComplete }: IgnitionLoaderProps) {
-  const [speed, setSpeed] = useState(0);
+  const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const start = performance.now();
-    const duration = 1850;
+    const duration = 1750;
     let frame = 0;
 
     const tick = (now: number) => {
-      const elapsed = now - start;
-      const t = Math.min(elapsed / duration, 1);
-      // Fast EV torque curve (easeOutExpo)
-      const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-      const current = Math.round(eased * 100);
-      setSpeed(current);
-
+      const t = Math.min((now - start) / duration, 1);
+      const pct = Math.round(t * 100);
+      setProgress(pct);
       if (t < 1) {
         frame = requestAnimationFrame(tick);
       } else {
         setTimeout(() => {
           setVisible(false);
           onComplete();
-        }, 280);
+        }, 220);
       }
     };
 
@@ -38,15 +40,7 @@ export default function IgnitionLoader({ onComplete }: IgnitionLoaderProps) {
     return () => cancelAnimationFrame(frame);
   }, [onComplete]);
 
-  const circumference = 2 * Math.PI * 96;
-  const dashOffset = circumference - (speed / 100) * circumference;
-
-  const statusText =
-    speed < 35
-      ? "ENCENDIENDO MOTOR ELÉCTRICO..."
-      : speed < 80
-        ? "CARGA 100% ⚡ ACELERANDO..."
-        : "¡MODO TURBO ACTIVO! 🚀";
+  const msg = progress < 38 ? STEPS[0] : progress < 78 ? STEPS[1] : STEPS[2];
 
   const handleSkip = () => {
     setVisible(false);
@@ -57,59 +51,44 @@ export default function IgnitionLoader({ onComplete }: IgnitionLoaderProps) {
     <AnimatePresence>
       {visible && (
         <motion.div
-          className="ignition-overlay"
+          className="dash-loader"
           initial={{ opacity: 1 }}
           exit={{
-            opacity: 0,
-            scale: 1.08,
-            filter: "blur(8px)",
+            y: "-100%",
+            opacity: 0.4,
             transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
           }}
         >
-          <div className="ignition-smoke" />
+          <div className="dash-road">
+            <div className="dash-lane-lines" />
+            <motion.div
+              className="dash-car-wrap"
+              animate={{ x: `${Math.min(progress * 2.7, 260)}px` }}
+              transition={{ type: "tween", ease: "linear", duration: 0.05 }}
+              style={{ paddingLeft: 14 }}
+            >
+              <span className="dash-smoke">💨</span>
+              <span className="dash-car-emoji">🚗</span>
+              <span style={{ fontSize: "1.4rem" }}>⚡</span>
+            </motion.div>
+          </div>
 
-          <motion.div
-            className="ignition-dial"
-            initial={{ scale: 0.82, opacity: 0 }}
+          <motion.h2
+            className="dash-title"
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.35 }}
-          >
-            <svg className="ignition-ring" viewBox="0 0 220 220">
-              <circle
-                cx="110"
-                cy="110"
-                r="96"
-                fill="none"
-                stroke="rgba(255,255,255,0.08)"
-                strokeWidth="8"
-              />
-              <circle
-                cx="110"
-                cy="110"
-                r="96"
-                fill="none"
-                stroke={speed > 75 ? "#b8ff00" : "#00f0ff"}
-                strokeWidth="8"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={dashOffset}
-              />
-            </svg>
-            <span className="ignition-speed">{speed}</span>
-            <span className="ignition-unit">KM/H · EV</span>
-          </motion.div>
-
-          <motion.div
-            className="ignition-brand"
-            initial={{ y: 12, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.15 }}
+            transition={{ type: "spring", stiffness: 260, damping: 18 }}
           >
             JM TRASLADOS ⚡
-          </motion.div>
-          <div className="ignition-status">{statusText}</div>
+          </motion.h2>
 
-          <button type="button" className="ignition-skip" onClick={handleSkip}>
+          <div className="dash-sub">{msg}</div>
+
+          <div className="dash-bar-outer">
+            <div className="dash-bar-inner" style={{ width: `${progress}%` }} />
+          </div>
+
+          <button type="button" className="dash-skip" onClick={handleSkip}>
             Entrar ya →
           </button>
         </motion.div>

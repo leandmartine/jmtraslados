@@ -1,4 +1,4 @@
-// Datos editables de JM Traslados — actualizá acá fotos, modelo, stats y contacto.
+// Datos editables de JM Traslados — actualizá acá fotos, stats y contacto real.
 export const SITE_CONFIG = {
   brand: "JM TRASLADOS",
   domain: "jmtraslados.app",
@@ -6,21 +6,21 @@ export const SITE_CONFIG = {
   whatsappRaw: "59893356540",
   whatsappDisplay: "+598 93 356 540",
   whatsappDefaultMsg:
-    "Hola! Te escribo desde jmtraslados.app para consultar por un traslado privado ⚡🚗",
+    "Hola! Te escribo desde jmtraslados.app para consultar por un viaje privado en el Nammi ⚡🚗",
 
   driver: {
     shortName: "JM",
     fullName: "Tu Chofer de Confianza", // TODO: reemplazar por nombre real de papá
-    role: "Chofer Profesional · Uber & Cabify · Viajes Privados",
-    bio: "Más de 5 años recorriendo Montevideo y rutas de todo Uruguay. Puntualidad reloj, manejo suave, cero estrés y la mejor onda en cada kilómetro. Ya sea que nos crucemos por app o reserves tu traslado directo al aeropuerto, viajás tranquilo y en silencio eléctrico.",
+    role: "Chofer Uber & Cabify · Viajes Privados",
+    bio: "Más de 5 años manejando por Montevideo y rutas de Uruguay. Puntualidad reloj, manejo suave, cero estrés y la mejor onda en cada kilómetro. Ya sea que nos crucemos por app o reserves directo, viajás tranquilo en un eléctrico 0 km.",
     yearsDriving: "5+",
     completedTrips: "6.400+",
     punctuality: "99.8%",
     badges: [
       { emoji: "⚡", label: "100% Eléctrico" },
-      { emoji: "🛡️", label: "Conductor Verificado" },
-      { emoji: "🧊", label: "Clima Perfecto" },
-      { emoji: "🧉", label: "Charla o Silencio a Elección" },
+      { emoji: "🛡️", label: "Seguridad ADAS" },
+      { emoji: "❄️", label: "Clima Automático" },
+      { emoji: "🧉", label: "Buena Onda" },
     ],
   },
 
@@ -28,7 +28,7 @@ export const SITE_CONFIG = {
     {
       id: "uber",
       name: "Uber",
-      tier: "Diamante · Comfort / Electric",
+      tier: "Diamante · Electric / Comfort",
       rating: "4.98",
       trips: "+4.200 viajes",
       highlight: "Top 1% en puntualidad y limpieza",
@@ -46,49 +46,49 @@ export const SITE_CONFIG = {
   ],
 
   car: {
-    model: "Sedán 100% Eléctrico", // TODO: reemplazar por marca/modelo exacto (ej. BYD Seal / Dolphin / Yuan)
-    year: "2025",
-    tagline: "Silencio total. Aceleración instantánea. Cero emisiones.",
+    model: "Dongfeng Nammi 330 EU",
+    year: "2026",
+    tagline: "Hatchback 100% eléctrico · Puertas sin marco · Silencio total y confort premium.",
     images: {
-      exterior: "/images/car-hero.jpg",
-      interior: "/images/car-interior.jpg",
+      exterior: "/images/nammi-exterior.jpg",
+      interior: "/images/nammi-interior.jpg",
     },
     telemetry: [
-      { label: "MOTOR", value: "100% EV", unit: "Cero vibración" },
-      { label: "CLIMA", value: "21°C", unit: "Bi-zona" },
-      { label: "CARGA", value: "USB-C", unit: "Carga rápida" },
-      { label: "BAÚL", value: "XL", unit: "3 valijas grandes" },
+      { label: "AUTONOMÍA", value: "330 km", unit: "Batería LFP 31.4 kWh" },
+      { label: "TORQUE", value: "160 Nm", unit: "95 CV instantáneos" },
+      { label: "PANTALLA", value: '12.8"', unit: "Multimedia + BT" },
+      { label: "BAÚL", value: "326 L", unit: "Valijas y bolsos" },
     ],
     features: [
       {
         emoji: "⚡",
-        title: "Conducción 100% Eléctrica",
-        desc: "Sin ruido de motor, sin olor a combustible y con salida súper suave para que disfrutes el trayecto.",
+        title: "Motor Eléctrico 95 CV · 160 Nm",
+        desc: "Salida suave y silenciosa sin vibraciones ni olor a nafta, con modos Eco, Normal y Sport.",
       },
       {
-        emoji: "❄️",
-        title: "Climatización Bi-Zona",
-        desc: "Frío en verano, calentito en invierno. Pedí la temperatura que te quede más cómoda.",
+        emoji: "🛡️",
+        title: "Versión EU con Seguridad ADAS",
+        desc: "Asistencias activas a la conducción, 6 airbags, control de estabilidad, AutoHold y anclajes ISOFIX.",
       },
       {
-        emoji: "🔋",
-        title: "Cargadores a Bordo",
-        desc: "Cables USB-C y Lightning disponibles en las plazas traseras para que nunca te quedes sin batería.",
-      },
-      {
-        emoji: "🎵",
-        title: "Música a Tu Gusto",
-        desc: "¿Querés poner tu playlist de Spotify o preferís viajar en silencio? Vos mandás en la cabina.",
-      },
-      {
-        emoji: "🧳",
-        title: "Espacio Real para Valijas",
-        desc: "Baúl amplio ideal para traslados al Aeropuerto de Carrasco, Buquebus o escapadas a Punta del Este.",
+        emoji: "📱",
+        title: "Cargador Inalámbrico + USB-C",
+        desc: "Cargá tu celular sin cables o conectalo por USB-C durante todo el recorrido.",
       },
       {
         emoji: "✨",
-        title: "Impecable Siempre",
-        desc: "Cabina limpia, aromatizada y mantenida todos los días. Cero sorpresas.",
+        title: "Puertas Sin Marco & Manijas Ocultas",
+        desc: "Diseño futurista con tapizado en eco-cuero acolchado y cabina súper luminosa.",
+      },
+      {
+        emoji: "❄️",
+        title: "Climatizador Automático + Filtro Polen",
+        desc: "Temperatura ideal en verano e invierno con aire limpio en toda la cabina.",
+      },
+      {
+        emoji: "🧳",
+        title: "Baúl de 326 L + Comodidad Real",
+        desc: "Espacio impecable para ir al Aeropuerto de Carrasco, Buquebus o escapadas a Punta del Este.",
       },
     ],
   },
@@ -98,7 +98,7 @@ export const SITE_CONFIG = {
       id: "aeropuerto",
       emoji: "✈️",
       title: "Aeropuerto de Carrasco",
-      subtitle: "Seguimiento de vuelo en vivo · Te espero en arribos",
+      subtitle: "Sigo tu vuelo en vivo · Te espero en arribos",
       tag: "Más pedido",
       msg: "Hola! Quiero cotizar un traslado privado al Aeropuerto de Carrasco ✈️",
     },
@@ -106,7 +106,7 @@ export const SITE_CONFIG = {
       id: "buquebus",
       emoji: "⛴️",
       title: "Puerto / Buquebus",
-      subtitle: "Puntualidad exacta con tu horario de embarque",
+      subtitle: "Puntualidad exacta con tu embarque",
       tag: "Directo",
       msg: "Hola! Quiero consultar por un traslado al Puerto / Buquebus ⛴️",
     },
@@ -114,15 +114,15 @@ export const SITE_CONFIG = {
       id: "punta",
       emoji: "🏖️",
       title: "Punta del Este / Este",
-      subtitle: "Ida, vuelta o espera coordinada en ruta",
-      tag: "Larga distancia",
+      subtitle: "Ida, vuelta o espera coordinada",
+      tag: "Ruta",
       msg: "Hola! Quiero cotizar un viaje privado hacia Punta del Este 🏖️",
     },
     {
       id: "ejecutivo",
       emoji: "💼",
-      title: "Viaje Corporativo / Por Horas",
-      subtitle: "Reuniones, eventos, casamientos o agenda completa",
+      title: "Por Horas / Eventos",
+      subtitle: "Reuniones, casamientos o agenda completa",
       tag: "VIP",
       msg: "Hola! Necesito coordinar un traslado privado / por horas en Montevideo 💼",
     },
@@ -134,32 +134,32 @@ export const SITE_CONFIG = {
       trip: "Aeropuerto → Pocitos",
       rating: 5,
       emoji: "✈️",
-      text: "Me tocó en Uber y le pedí el contacto al toque. El auto eléctrico es una nave, cero ruido, y llegó 10 minutos antes para llevarme al vuelo de las 5 AM.",
+      text: "Me tocó en Uber y le pedí el contacto al toque. El Nammi eléctrico es una locura de lindo y silencioso, llegó 10 minutos antes a las 5 AM.",
     },
     {
       name: "Federico R.",
       trip: "Buquebus → Carrasco",
       rating: 5,
       emoji: "⛴️",
-      text: "Un genio total. Tenía cargador USB-C, buena música y me tiró el dato del minijuego en el QR del asiento. Pasó volando el viaje.",
+      text: "Un genio total. Cargué el celu en el cargador inalámbrico y me re enganché con el jueguito del QR. El viaje pasó volando.",
     },
     {
       name: "Carolina M.",
       trip: "Montevideo → Punta del Este",
       rating: 5,
       emoji: "🏖️",
-      text: "Súper respetuoso, maneja impecable y el auto brilla de limpio. Ya quedó agendado como nuestro chofer fijo de familia.",
+      text: "Súper respetuoso, maneja impecable y el auto brilla de limpio. Ya quedó agendado como nuestro chofer fijo.",
     },
   ],
 
   faqs: [
     {
       q: "¿Cómo reservo un viaje privado directo?",
-      a: "Tocás el botón de WhatsApp, me pasás origen, destino, fecha y hora (podés mandar texto, audio o pin de Google Maps) y te paso un estimado al toque para confirmar.",
+      a: "Tocás WhatsApp, me pasás origen, destino, fecha y hora (texto, audio o pin de Maps) y te paso el estimado al toque.",
     },
     {
       q: "¿Qué pasa si mi vuelo se atrasa?",
-      a: "Me pasás el número de vuelo y lo voy siguiendo en tiempo real. Si se demora, ajusto la espera para que salgas y ya esté ahí.",
+      a: "Me pasás el número de vuelo y lo voy siguiendo en tiempo real para esperarte justo cuando salís.",
     },
     {
       q: "¿Qué medios de pago aceptás?",
@@ -167,11 +167,7 @@ export const SITE_CONFIG = {
     },
     {
       q: "¿Hacés viajes fuera de Montevideo?",
-      a: "¡Sí! Aeropuerto, Ciudad de la Costa, Atlántida, Piriápolis, Punta del Este, Colonia y traslados especiales a todo el país.",
-    },
-    {
-      q: "¿Cuántos pasajeros y valijas entran?",
-      a: "Hasta 4 pasajeros súper cómodos y espacio en baúl para 2-3 valijas grandes + equipaje de mano.",
+      a: "¡Sí! Aeropuerto, Ciudad de la Costa, Atlántida, Piriápolis, Punta del Este, Colonia y traslados especiales.",
     },
   ],
 };

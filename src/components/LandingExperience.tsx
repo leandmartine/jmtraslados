@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowRight,
   Car,
@@ -13,6 +13,7 @@ import {
   Phone,
   Sparkles,
   Star,
+  Volume2,
   Zap,
 } from "lucide-react";
 import AmbientMotionCanvas from "./AmbientMotionCanvas";
@@ -27,16 +28,16 @@ interface FloatingEmote {
 }
 
 const TICKER_ITEMS = [
-  "⚡ 100% ELÉCTRICO EN MONTEVIDEO",
+  "⚡ DONGFENG NAMMI 330 EU · 100% ELÉCTRICO",
   "✈️ AEROPUERTO DE CARRASCO 24/7",
   "⭐ 4.98 UBER · 4.99 CABIFY",
-  "⛴️ PUERTO & BUQUEBUS",
+  "📱 CARGADOR INALÁMBRICO + USB-C",
+  "🛡️ SEGURIDAD ADAS + 6 AIRBAGS",
+  "🎮 JUEGO PANTALLA DIVIDIDA A BORDO",
   "🏖️ PUNTA DEL ESTE & INTERIOR",
-  "🎮 MINIJUEGO A BORDO",
-  "🔋 CARGADOR USB-C & CLIMA BI-ZONA",
 ];
 
-const HYPE_EMOJIS = ["🔥", "⚡", "⭐", "🚀", "🧉", "👏"];
+const HYPE_EMOJIS = ["🔥", "⚡", "⭐", "🚀", "🧉", "🎉", "👏"];
 
 export default function LandingExperience() {
   const [loaded, setLoaded] = useState(false);
@@ -47,27 +48,61 @@ export default function LandingExperience() {
   const [floatingEmotes, setFloatingEmotes] = useState<FloatingEmote[]>([]);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 24 });
+
   const handleLoaderDone = useCallback(() => {
     setLoaded(true);
   }, []);
 
+  const playTurboSound = () => {
+    try {
+      const AC =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(220, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.22);
+      gain.gain.setValueAtTime(0.09, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.26);
+    } catch {
+      // ignore
+    }
+  };
+
   const triggerTurboBoost = () => {
     setTurboFlash(true);
     setTurboCount((c) => c + 1);
-    setTimeout(() => setTurboFlash(false), 450);
+    playTurboSound();
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+      try {
+        navigator.vibrate([25, 30, 40]);
+      } catch {
+        // ignore
+      }
+    }
+    setTimeout(() => setTurboFlash(false), 420);
   };
 
   const triggerHype = () => {
     setHypeCount((c) => c + 1);
-    const burst: FloatingEmote[] = Array.from({ length: 5 }, (_, idx) => ({
+    const burst: FloatingEmote[] = Array.from({ length: 7 }, (_, idx) => ({
       id: Date.now() + idx + Math.random(),
       emoji: HYPE_EMOJIS[Math.floor(Math.random() * HYPE_EMOJIS.length)],
-      x: (Math.random() - 0.5) * 140,
+      x: (Math.random() - 0.5) * 180,
     }));
-    setFloatingEmotes((prev) => [...prev.slice(-15), ...burst]);
+    setFloatingEmotes((prev) => [...prev.slice(-18), ...burst]);
     setTimeout(() => {
       setFloatingEmotes((prev) => prev.filter((item) => !burst.some((b) => b.id === item.id)));
-    }, 1200);
+    }, 1150);
   };
 
   return (
@@ -75,21 +110,31 @@ export default function LandingExperience() {
       {!loaded && <IgnitionLoader onComplete={handleLoaderDone} />}
       <AmbientMotionCanvas />
 
+      {/* BARRA DE PROGRESO DE SCROLL */}
+      <div className="scroll-car-bar" aria-hidden="true">
+        <motion.div className="scroll-car-fill" style={{ scaleX }} />
+      </div>
+
       <div className="page-shell">
         {/* NAVBAR */}
         <header className="navbar">
           <div className="container navbar-inner">
             <a href="#inicio" className="brand-mark">
-              <span className="brand-bolt">⚡</span>
+              <motion.span
+                className="brand-badge"
+                whileTap={{ scale: 0.85, rotate: -12 }}
+              >
+                ⚡
+              </motion.span>
               <span>{SITE_CONFIG.brand}</span>
             </a>
 
             <nav className="nav-links" aria-label="Navegación principal">
+              <a href="#auto">Nammi 330 EU</a>
+              <a href="#juego">🎮 Jugar</a>
               <a href="#chofer">El Chofer</a>
-              <a href="#auto">La Nave EV</a>
-              <a href="#juego">🎮 Minijuego</a>
-              <a href="#viajes">Viajes Privados</a>
-              <a href="#faq">Preguntas</a>
+              <a href="#viajes">Privados</a>
+              <a href="#faq">FAQ</a>
             </nav>
 
             <a
@@ -98,35 +143,38 @@ export default function LandingExperience() {
               rel="noopener noreferrer"
               className="nav-cta"
             >
-              <MessageCircle size={17} />
+              <MessageCircle size={16} />
               WhatsApp
             </a>
           </div>
         </header>
 
-        {/* HERO */}
         <main id="inicio">
+          {/* HERO MOBILE-FIRST */}
           <section className="hero">
             <div className="container hero-grid">
               <motion.div
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ type: "spring", stiffness: 200, damping: 20 }}
               >
-                <div className="hero-eyebrow">
-                  <Zap size={15} />
-                  <span>MONTEVIDEO · UBER & CABIFY · TRASLADOS PRIVADOS</span>
-                </div>
+                <motion.div
+                  className="live-sticker"
+                  animate={{ y: [0, -3, 0] }}
+                  transition={{ repeat: Infinity, duration: 2.4, ease: "easeInOut" }}
+                >
+                  <span>⚡</span>
+                  <span>DONGFENG NAMMI 330 EU · MONTEVIDEO</span>
+                </motion.div>
 
                 <h1 className="hero-title">
-                  VIAJÁ EN MODO <span className="hero-title-accent">ELÉCTRICO ⚡</span>
+                  VIAJÁ EN MODO <span className="highlight-pill">ELÉCTRICO ⚡</span>
                 </h1>
 
                 <p className="hero-subtitle">
-                  ¿Estás arriba del auto ahora o querés agendar tu próximo traslado privado? Conocé
-                  a <strong>{SITE_CONFIG.driver.shortName}</strong>, descubrí la nave 100%
-                  eléctrica, jugá a <strong>Rambla Rush EV</strong> en el viaje y guardá el contacto
-                  directo por WhatsApp.
+                  ¿Estás arriba del auto o querés agendar tu próximo viaje privado? Conocé el{" "}
+                  <strong>{SITE_CONFIG.car.model}</strong>, jugá a{" "}
+                  <strong>Rambla Rush</strong> en pantalla dividida y guardá mi WhatsApp en 1 toque.
                 </p>
 
                 <div className="hero-actions">
@@ -145,79 +193,88 @@ export default function LandingExperience() {
                   </a>
                 </div>
 
-                <div className="hero-metrics-strip">
-                  <div className="mini-stat">
-                    <div className="mini-stat-value" style={{ color: "var(--amber)" }}>
-                      4.98 ⭐
-                    </div>
-                    <div className="mini-stat-label">Uber & Cabify</div>
-                  </div>
-                  <div className="mini-stat">
-                    <div className="mini-stat-value" style={{ color: "var(--cyan)" }}>
-                      {SITE_CONFIG.driver.completedTrips}
-                    </div>
-                    <div className="mini-stat-label">Viajes hechos</div>
-                  </div>
-                  <div className="mini-stat">
-                    <div className="mini-stat-value" style={{ color: "var(--volt)" }}>
-                      100% EV
-                    </div>
-                    <div className="mini-stat-label">Cero ruido</div>
-                  </div>
+                <div className="hero-stats">
+                  <motion.div className="stat-pop" whileTap={{ scale: 0.94 }}>
+                    <div className="stat-pop-val">4.98 ⭐</div>
+                    <div className="stat-pop-lbl">Uber & Cabify</div>
+                  </motion.div>
+                  <motion.div className="stat-pop" whileTap={{ scale: 0.94 }}>
+                    <div className="stat-pop-val">6.400+</div>
+                    <div className="stat-pop-lbl">Viajes</div>
+                  </motion.div>
+                  <motion.div className="stat-pop" whileTap={{ scale: 0.94 }}>
+                    <div className="stat-pop-val">330 km</div>
+                    <div className="stat-pop-lbl">100% EV</div>
+                  </motion.div>
                 </div>
               </motion.div>
 
               <motion.div
-                className="hero-visual"
                 initial={{ opacity: 0, scale: 0.94 }}
                 animate={{
                   opacity: 1,
-                  scale: 1,
-                  x: turboFlash ? [0, -5, 5, -3, 0] : 0,
+                  scale: turboFlash ? 1.03 : 1,
+                  rotate: turboFlash ? [-1, 1.5, -1, 0] : 0,
                 }}
-                transition={{ duration: turboFlash ? 0.3 : 0.7 }}
+                transition={{ type: "spring", stiffness: 260, damping: 18 }}
               >
                 <div className="car-stage">
+                  <span className="car-tag-top">
+                    {turboCount > 0 ? `💨 TURBO x${turboCount} · 160 Nm!` : "⚡ 0 KM · 0 EMISIONES"}
+                  </span>
+
                   <img
                     src={SITE_CONFIG.car.images.exterior}
-                    alt="Auto 100% eléctrico de JM Traslados en la Rambla de Montevideo"
+                    alt="Dongfeng Nammi 330 EU en la Rambla de Montevideo"
                     className="car-stage-img"
                   />
-                  <div className="car-stage-vignette" />
+                  <div className="car-smoke-ribbon" />
 
                   <AnimatePresence>
                     {turboFlash && (
                       <motion.div
-                        className="flash-burst"
                         initial={{ opacity: 0.95 }}
                         animate={{ opacity: 0 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.45 }}
+                        transition={{ duration: 0.4 }}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          background:
+                            "radial-gradient(circle, rgba(196,255,0,0.75), rgba(0,194,255,0.4), transparent 72%)",
+                          pointerEvents: "none",
+                        }}
                       />
                     )}
                   </AnimatePresence>
 
                   <div className="car-stage-hud">
-                    <div className="car-hud-left">
-                      <span className="car-hud-tag">
-                        {turboCount > 0
-                          ? `⚡ BOOST ACTIVADO x${turboCount} · 100% TORQUE`
-                          : "⚡ RAMBLA DE MONTEVIDEO · MODO SILENCIO"}
-                      </span>
-                      <span className="car-hud-name">
-                        {SITE_CONFIG.car.model} · {SITE_CONFIG.car.year}
-                      </span>
+                    <div>
+                      <div
+                        style={{
+                          fontFamily: "var(--font-mono)",
+                          fontSize: "0.72rem",
+                          color: "#c4ff00",
+                          fontWeight: 700,
+                        }}
+                      >
+                        RAMBLA DE MONTEVIDEO
+                      </div>
+                      <div style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 800 }}>
+                        {SITE_CONFIG.car.model}
+                      </div>
                     </div>
 
-                    <button
+                    <motion.button
                       type="button"
                       id="turbo-boost-btn"
-                      className="turbo-btn"
+                      className="btn-coral"
+                      whileTap={{ scale: 0.9 }}
                       onClick={triggerTurboBoost}
                     >
-                      <Zap size={15} />
-                      ACELERAR ⚡
-                    </button>
+                      <Volume2 size={16} />
+                      TURBO ⚡
+                    </motion.button>
                   </div>
                 </div>
               </motion.div>
@@ -230,160 +287,37 @@ export default function LandingExperience() {
               {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
                 <span key={idx} className="ticker-item">
                   <span>{item}</span>
-                  <span className="ticker-sep">///</span>
+                  <span className="ticker-sep">★</span>
                 </span>
               ))}
             </div>
           </div>
 
-          {/* SECCIÓN EL CHOFER + UBER/CABIFY */}
-          <section id="chofer" className="section">
+          {/* MINIJUEGO ARRIBA PARA MÁXIMA DOPAMINA */}
+          <section id="juego" className="section">
             <div className="container">
               <div className="section-header">
-                <div className="section-kicker">👤 QUIÉN TE LLEVA</div>
-                <h2 className="section-title">TU CHOFER DE CONFIANZA EN MONTEVIDEO</h2>
+                <span className="section-kicker">🎮 JUGÁ MIENTRAS VIAJÁS</span>
+                <h2 className="section-title">RAMBLA RUSH · DONGFENG NAMMI</h2>
                 <p className="section-desc">
-                  La tranquilidad de saber con quién viajás, respaldada por miles de viajes 5
-                  estrellas en apps.
+                  Pantalla dividida súper cómoda para celular: tocá izquierda o derecha y rompé el
+                  récord del auto.
                 </p>
               </div>
-
-              <div className="driver-grid">
-                <motion.div
-                  className="surface-card"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.5 }}
-                >
-                  <div className="driver-top">
-                    <div className="driver-avatar">{SITE_CONFIG.driver.shortName}</div>
-                    <div>
-                      <h3 className="driver-name">{SITE_CONFIG.driver.fullName}</h3>
-                      <div className="driver-role">{SITE_CONFIG.driver.role}</div>
-                    </div>
-                  </div>
-
-                  <p className="driver-bio">{SITE_CONFIG.driver.bio}</p>
-
-                  <div className="badge-row">
-                    {SITE_CONFIG.driver.badges.map((b) => (
-                      <span key={b.label} className="driver-chip">
-                        <span>{b.emoji}</span>
-                        <span>{b.label}</span>
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="hype-bar">
-                    <div style={{ position: "relative" }}>
-                      <button
-                        type="button"
-                        id="hype-applause-btn"
-                        className="hype-btn"
-                        onClick={triggerHype}
-                      >
-                        <Flame size={18} />
-                        Tirar buena onda ({hypeCount}) 🔥
-                      </button>
-
-                      <AnimatePresence>
-                        {floatingEmotes.map((em) => (
-                          <motion.span
-                            key={em.id}
-                            initial={{ opacity: 1, y: 0, x: em.x * 0.2, scale: 0.8 }}
-                            animate={{ opacity: 0, y: -95, x: em.x, scale: 1.5 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 1.05, ease: "easeOut" }}
-                            style={{
-                              position: "absolute",
-                              left: "50%",
-                              top: 0,
-                              pointerEvents: "none",
-                              fontSize: "1.45rem",
-                            }}
-                          >
-                            {em.emoji}
-                          </motion.span>
-                        ))}
-                      </AnimatePresence>
-                    </div>
-
-                    <a
-                      href={`tel:+${SITE_CONFIG.whatsappRaw}`}
-                      className="driver-chip"
-                      style={{ color: "var(--cyan)" }}
-                    >
-                      <Phone size={15} />
-                      {SITE_CONFIG.whatsappDisplay}
-                    </a>
-                  </div>
-                </motion.div>
-
-                <div className="platforms-stack">
-                  {SITE_CONFIG.platforms.map((plat, idx) => (
-                    <motion.div
-                      key={plat.id}
-                      className="platform-card"
-                      initial={{ opacity: 0, x: 20 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{ duration: 0.45, delay: idx * 0.1 }}
-                    >
-                      <div className="platform-head">
-                        <div className="platform-title">
-                          <span>{plat.emoji}</span>
-                          <span>{plat.name}</span>
-                        </div>
-                        <div className="platform-rating">
-                          <Star size={18} fill="#ffb800" color="#ffb800" />
-                          <span>{plat.rating}</span>
-                        </div>
-                      </div>
-
-                      <div className="platform-meta">
-                        <span>{plat.tier}</span>
-                        <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>
-                          {plat.trips}
-                        </span>
-                      </div>
-
-                      <div className="platform-highlight">✓ {plat.highlight}</div>
-                    </motion.div>
-                  ))}
-
-                  <div
-                    className="platform-card"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, rgba(184,255,0,0.14), rgba(0,240,255,0.08))",
-                      borderColor: "rgba(184,255,0,0.32)",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 800 }}>
-                      <Sparkles size={18} color="#b8ff00" />
-                      <span>¿Te gustó el viaje por app?</span>
-                    </div>
-                    <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
-                      Agendame directo para tu próximo vuelo, ida a Buquebus o viaje especial sin
-                      depender de la suerte del algoritmo.
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <RamblaRushGame />
             </div>
           </section>
 
-          {/* SECCIÓN LA NAVE (EL AUTO) */}
+          {/* SECCIÓN LA NAVE: DONGFENG NAMMI 330 EU */}
           <section id="auto" className="section">
             <div className="container">
               <div className="section-header">
-                <div className="section-kicker">⚡ FICHA TÉCNICA DE LA NAVE</div>
-                <h2 className="section-title">EL AUTO: CONFORT 100% ELÉCTRICO</h2>
+                <span className="section-kicker">⚡ TU AUTO DE HOY</span>
+                <h2 className="section-title">{SITE_CONFIG.car.model}</h2>
                 <p className="section-desc">{SITE_CONFIG.car.tagline}</p>
               </div>
 
-              <div className="car-tabs" role="tablist" aria-label="Vista del vehículo">
+              <div className="car-tabs" role="tablist">
                 <button
                   type="button"
                   role="tab"
@@ -400,83 +334,293 @@ export default function LandingExperience() {
                   className={`car-tab ${carView === "interior" ? "active" : ""}`}
                   onClick={() => setCarView("interior")}
                 >
-                  🛋️ Interior & Confort
+                  🛋️ Interior & 12.8&quot;
                 </button>
               </div>
 
-              <div className="car-showcase-grid">
-                <div>
-                  <motion.div
-                    key={carView}
-                    className="car-stage"
-                    initial={{ opacity: 0.4, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.35 }}
-                  >
-                    <img
-                      src={
-                        carView === "exterior"
-                          ? SITE_CONFIG.car.images.exterior
-                          : SITE_CONFIG.car.images.interior
-                      }
-                      alt={
-                        carView === "exterior"
-                          ? "Exterior del auto eléctrico"
-                          : "Interior amplio y limpio para pasajeros"
-                      }
-                      className="car-stage-img"
-                    />
-                  </motion.div>
+              <motion.div
+                key={carView}
+                className="car-stage"
+                initial={{ opacity: 0.4, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.28 }}
+              >
+                <img
+                  src={
+                    carView === "exterior"
+                      ? SITE_CONFIG.car.images.exterior
+                      : SITE_CONFIG.car.images.interior
+                  }
+                  alt={
+                    carView === "exterior"
+                      ? "Dongfeng Nammi 330 EU exterior"
+                      : "Dongfeng Nammi 330 EU interior con pantalla 12.8 pulgadas"
+                  }
+                  className="car-stage-img"
+                />
+              </motion.div>
 
-                  <div className="telemetry-grid">
-                    {SITE_CONFIG.car.telemetry.map((t) => (
-                      <div key={t.label} className="telemetry-box">
-                        <div className="telemetry-label">{t.label}</div>
-                        <div className="telemetry-val">{t.value}</div>
-                        <div className="telemetry-unit">{t.unit}</div>
+              <div className="tele-grid">
+                {SITE_CONFIG.car.telemetry.map((t) => (
+                  <motion.div
+                    key={t.label}
+                    className="tele-box"
+                    whileHover={{ y: -3 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <div
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.7rem",
+                        fontWeight: 700,
+                        color: "var(--ink-muted)",
+                      }}
+                    >
+                      {t.label}
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        fontSize: "1.35rem",
+                        fontWeight: 800,
+                        color: "var(--cyan-deep)",
+                        margin: "3px 0",
+                      }}
+                    >
+                      {t.value}
+                    </div>
+                    <div style={{ fontSize: "0.74rem", color: "var(--ink-soft)", fontWeight: 600 }}>
+                      {t.unit}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="features-grid">
+                {SITE_CONFIG.car.features.map((feat, idx) => (
+                  <motion.div
+                    key={feat.title}
+                    className="feature-row"
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.3, delay: idx * 0.04 }}
+                  >
+                    <span style={{ fontSize: "1.55rem", lineHeight: 1 }}>{feat.emoji}</span>
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: "0.96rem", marginBottom: 3 }}>
+                        {feat.title}
                       </div>
+                      <div style={{ fontSize: "0.86rem", color: "var(--ink-soft)", lineHeight: 1.48 }}>
+                        {feat.desc}
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* SECCIÓN EL CHOFER + UBER/CABIFY */}
+          <section id="chofer" className="section">
+            <div className="container">
+              <div className="section-header">
+                <span className="section-kicker">👤 QUIÉN MANEJA</span>
+                <h2 className="section-title">TU CHOFER DE CONFIANZA</h2>
+              </div>
+
+              <div className="driver-grid">
+                <motion.div
+                  className="pop-card"
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
+                    <div
+                      style={{
+                        width: 64,
+                        height: 64,
+                        borderRadius: 18,
+                        background: "var(--volt)",
+                        border: "2.5px solid var(--ink)",
+                        boxShadow: "0 4px 0 var(--ink)",
+                        display: "grid",
+                        placeItems: "center",
+                        fontFamily: "var(--font-display)",
+                        fontSize: "1.5rem",
+                        fontWeight: 800,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {SITE_CONFIG.driver.shortName}
+                    </div>
+                    <div>
+                      <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.35rem", fontWeight: 800 }}>
+                        {SITE_CONFIG.driver.fullName}
+                      </h3>
+                      <div style={{ fontSize: "0.86rem", color: "var(--cyan-deep)", fontWeight: 700 }}>
+                        {SITE_CONFIG.driver.role}
+                      </div>
+                    </div>
+                  </div>
+
+                  <p style={{ color: "var(--ink-soft)", lineHeight: 1.6, fontSize: "0.95rem", marginBottom: 16 }}>
+                    {SITE_CONFIG.driver.bio}
+                  </p>
+
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
+                    {SITE_CONFIG.driver.badges.map((b) => (
+                      <span
+                        key={b.label}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "6px 12px",
+                          borderRadius: 999,
+                          background: "#f1f5f9",
+                          border: "1.5px solid var(--ink)",
+                          fontSize: "0.8rem",
+                          fontWeight: 700,
+                        }}
+                      >
+                        {b.emoji} {b.label}
+                      </span>
                     ))}
                   </div>
-                </div>
 
-                <div className="features-list">
-                  {SITE_CONFIG.car.features.map((feat, idx) => (
-                    <motion.div
-                      key={feat.title}
-                      className="feature-row"
-                      initial={{ opacity: 0, y: 14 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{ duration: 0.35, delay: idx * 0.05 }}
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 10,
+                      paddingTop: 14,
+                      borderTop: "2px dashed rgba(15,23,42,0.14)",
+                    }}
+                  >
+                    <div style={{ position: "relative" }}>
+                      <motion.button
+                        type="button"
+                        id="hype-applause-btn"
+                        className="btn-coral"
+                        whileTap={{ scale: 0.9 }}
+                        onClick={triggerHype}
+                      >
+                        <Flame size={17} />
+                        Buena onda ({hypeCount}) 🔥
+                      </motion.button>
+
+                      <AnimatePresence>
+                        {floatingEmotes.map((em) => (
+                          <motion.span
+                            key={em.id}
+                            initial={{ opacity: 1, y: 0, x: em.x * 0.2, scale: 0.8 }}
+                            animate={{ opacity: 0, y: -100, x: em.x, scale: 1.55 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 1.05, ease: "easeOut" }}
+                            style={{
+                              position: "absolute",
+                              left: "50%",
+                              top: 0,
+                              pointerEvents: "none",
+                              fontSize: "1.5rem",
+                            }}
+                          >
+                            {em.emoji}
+                          </motion.span>
+                        ))}
+                      </AnimatePresence>
+                    </div>
+
+                    <a
+                      href={`tel:+${SITE_CONFIG.whatsappRaw}`}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        fontWeight: 800,
+                        fontSize: "0.88rem",
+                        color: "var(--cyan-deep)",
+                      }}
                     >
-                      <span className="feature-emoji">{feat.emoji}</span>
-                      <div>
-                        <div className="feature-title">{feat.title}</div>
-                        <div className="feature-desc">{feat.desc}</div>
+                      <Phone size={15} />
+                      {SITE_CONFIG.whatsappDisplay}
+                    </a>
+                  </div>
+                </motion.div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                  {SITE_CONFIG.platforms.map((plat) => (
+                    <motion.div
+                      key={plat.id}
+                      className="pop-card"
+                      whileHover={{ y: -3 }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <strong style={{ fontFamily: "var(--font-display)", fontSize: "1.35rem" }}>
+                          {plat.emoji} {plat.name}
+                        </strong>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 5,
+                            background: "#fef3c7",
+                            border: "2px solid var(--ink)",
+                            borderRadius: 999,
+                            padding: "4px 10px",
+                            fontFamily: "var(--font-mono)",
+                            fontWeight: 800,
+                          }}
+                        >
+                          <Star size={15} fill="#ffb800" color="#0f172a" />
+                          {plat.rating}
+                        </span>
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          fontSize: "0.86rem",
+                          color: "var(--ink-soft)",
+                          marginTop: 8,
+                        }}
+                      >
+                        <span>{plat.tier}</span>
+                        <strong style={{ color: "var(--ink)" }}>{plat.trips}</strong>
+                      </div>
+                      <div style={{ fontSize: "0.84rem", color: "#15803d", fontWeight: 700, marginTop: 6 }}>
+                        ✓ {plat.highlight}
                       </div>
                     </motion.div>
                   ))}
+
+                  <div className="pop-card" style={{ background: "var(--volt)" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800 }}>
+                      <Sparkles size={18} />
+                      <span>¿Te gustó el viaje por app?</span>
+                    </div>
+                    <p style={{ fontSize: "0.88rem", marginTop: 5, lineHeight: 1.48 }}>
+                      Guardame directo para tu próximo vuelo o viaje privado sin depender del
+                      algoritmo.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* SECCIÓN MINIJUEGO */}
-          <section id="juego" className="section">
-            <div className="container">
-              <RamblaRushGame />
-            </div>
-          </section>
-
-          {/* SECCIÓN VIAJES PRIVADOS */}
+          {/* VIAJES PRIVADOS */}
           <section id="viajes" className="section">
             <div className="container">
               <div className="section-header">
-                <div className="section-kicker">🚀 RESERVA EN 1 TOQUE</div>
-                <h2 className="section-title">VIAJES PRIVADOS & TRASLADOS</h2>
+                <span className="section-kicker">🚀 RESERVA EN 1 TOQUE</span>
+                <h2 className="section-title">VIAJES PRIVADOS</h2>
                 <p className="section-desc">
-                  Elegí tu destino y se abre WhatsApp directo con el mensaje listo para cotizar al
-                  toque.
+                  Tocá el destino y se abre WhatsApp listo para cotizar al toque.
                 </p>
               </div>
 
@@ -488,23 +632,44 @@ export default function LandingExperience() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="trip-card"
-                    whileHover={{ y: -4 }}
+                    whileHover={{ y: -3 }}
+                    whileTap={{ scale: 0.97 }}
                   >
                     <div>
-                      <div className="trip-head">
-                        <span className="trip-emoji">{trip.emoji}</span>
-                        <span className="trip-tag">{trip.tag}</span>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <span style={{ fontSize: "1.9rem" }}>{trip.emoji}</span>
+                        <span
+                          style={{
+                            background: "var(--volt)",
+                            border: "1.5px solid var(--ink)",
+                            borderRadius: 999,
+                            padding: "3px 10px",
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "0.7rem",
+                            fontWeight: 800,
+                          }}
+                        >
+                          {trip.tag}
+                        </span>
                       </div>
-                      <h3 className="trip-title" style={{ marginTop: 12 }}>
+                      <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", marginTop: 10 }}>
                         {trip.title}
                       </h3>
-                      <p className="trip-sub" style={{ marginTop: 6 }}>
+                      <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", marginTop: 4 }}>
                         {trip.subtitle}
                       </p>
                     </div>
-                    <div className="trip-cta">
-                      <span>Cotizar por WhatsApp</span>
-                      <ArrowRight size={16} />
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        fontWeight: 800,
+                        color: "var(--cyan-deep)",
+                        fontSize: "0.9rem",
+                      }}
+                    >
+                      Cotizar por WhatsApp <ArrowRight size={16} />
                     </div>
                   </motion.a>
                 ))}
@@ -512,27 +677,31 @@ export default function LandingExperience() {
             </div>
           </section>
 
-          {/* SECCIÓN RESEÑAS */}
+          {/* RESEÑAS */}
           <section className="section">
             <div className="container">
               <div className="section-header">
-                <div className="section-kicker">⭐ RECOMENDACIONES</div>
+                <span className="section-kicker">⭐ RECOMENDACIONES</span>
                 <h2 className="section-title">LO QUE DICEN LOS PASAJEROS</h2>
               </div>
 
               <div className="reviews-grid">
                 {SITE_CONFIG.reviews.map((rev) => (
-                  <div key={rev.name} className="review-card">
+                  <div key={rev.name} className="pop-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}>
                     <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
-                        <span className="review-stars">{"★".repeat(rev.rating)}</span>
+                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                        <span style={{ color: "#f59e0b", letterSpacing: "0.08em" }}>
+                          {"★".repeat(rev.rating)}
+                        </span>
                         <span>{rev.emoji}</span>
                       </div>
-                      <p className="review-text">“{rev.text}”</p>
+                      <p style={{ fontSize: "0.92rem", lineHeight: 1.55 }}>“{rev.text}”</p>
                     </div>
                     <div>
-                      <div className="review-author">{rev.name}</div>
-                      <div className="review-trip">{rev.trip}</div>
+                      <div style={{ fontWeight: 800, fontSize: "0.88rem" }}>{rev.name}</div>
+                      <div style={{ fontSize: "0.78rem", color: "var(--cyan-deep)", fontWeight: 700 }}>
+                        {rev.trip}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -540,15 +709,15 @@ export default function LandingExperience() {
             </div>
           </section>
 
-          {/* SECCIÓN PREGUNTAS FRECUENTES */}
+          {/* FAQ */}
           <section id="faq" className="section">
             <div className="container">
               <div className="section-header">
-                <div className="section-kicker">❓ DUDAS RÁPIDAS</div>
+                <span className="section-kicker">❓ DUDAS RÁPIDAS</span>
                 <h2 className="section-title">PREGUNTAS FRECUENTES</h2>
               </div>
 
-              <div className="faq-list">
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {SITE_CONFIG.faqs.map((faq, idx) => {
                   const isOpen = openFaq === idx;
                   return (
@@ -566,7 +735,6 @@ export default function LandingExperience() {
                             transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
                             transition: "transform 0.2s",
                             flexShrink: 0,
-                            color: "var(--cyan)",
                           }}
                         />
                       </button>
@@ -576,7 +744,7 @@ export default function LandingExperience() {
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: "auto", opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.22 }}
+                            transition={{ duration: 0.2 }}
                             style={{ overflow: "hidden" }}
                           >
                             <div className="faq-body">{faq.a}</div>
@@ -592,43 +760,48 @@ export default function LandingExperience() {
         </main>
 
         {/* FOOTER */}
-        <footer className="footer">
-          <div className="container footer-inner">
+        <footer
+          style={{
+            borderTop: "2px solid rgba(15,23,42,0.1)",
+            padding: "28px 0 40px",
+            marginTop: 20,
+            color: "var(--ink-soft)",
+            fontSize: "0.86rem",
+          }}
+        >
+          <div
+            className="container"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+            }}
+          >
             <div>
-              <strong style={{ color: "var(--text-primary)", fontFamily: "var(--font-display)" }}>
-                ⚡ {SITE_CONFIG.brand}
-              </strong>{" "}
-              · {SITE_CONFIG.city} · {SITE_CONFIG.domain}
+              <strong style={{ color: "var(--ink)" }}>⚡ {SITE_CONFIG.brand}</strong> ·{" "}
+              {SITE_CONFIG.car.model} · {SITE_CONFIG.domain}
             </div>
-            <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-              <a
-                href={buildWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: "var(--volt)", fontWeight: 700 }}
-              >
-                💬 {SITE_CONFIG.whatsappDisplay}
-              </a>
-              <button
-                type="button"
-                onClick={() => setLoaded(false)}
-                style={{ color: "var(--cyan)", fontSize: "0.84rem", fontWeight: 600 }}
-              >
-                🔄 Repetir encendido EV
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setLoaded(false)}
+              style={{ color: "var(--cyan-deep)", fontWeight: 800 }}
+            >
+              🔄 Repetir intro del Nammi
+            </button>
           </div>
         </footer>
 
         {/* MOBILE DOCK */}
         <nav className="mobile-dock" aria-label="Accesos rápidos">
-          <a href="#auto" className="dock-item">
-            <Car size={18} />
-            <span>El Auto</span>
-          </a>
           <a href="#juego" className="dock-item">
             <Gamepad2 size={18} />
             <span>Jugar</span>
+          </a>
+          <a href="#auto" className="dock-item">
+            <Car size={18} />
+            <span>Nammi</span>
           </a>
           <a href="#viajes" className="dock-item">
             <MapPin size={18} />

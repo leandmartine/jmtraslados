@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Chakra_Petch, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const chakraPetch = Chakra_Petch({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600", "700", "800"],
   variable: "--font-display",
 });
 
@@ -21,14 +21,14 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "JM Traslados ⚡ | Chofer Uber, Cabify & Viajes Privados en Montevideo",
+  title: "JM Traslados ⚡ | Dongfeng Nammi 330 EU · Uber, Cabify & Privados",
   description:
-    "Viajá en auto 100% eléctrico por Montevideo, Aeropuerto de Carrasco, Buquebus y Punta del Este. Calificación 4.98⭐ en Uber y Cabify. Jugá a Rambla Rush EV mientras viajás y reservá directo por WhatsApp.",
+    "Viajá en Dongfeng Nammi 330 EU 100% eléctrico por Montevideo, Aeropuerto de Carrasco, Buquebus y Punta del Este. Calificación 4.98⭐, minijuego a bordo y reserva directa por WhatsApp.",
   metadataBase: new URL("https://jmtraslados.app"),
   openGraph: {
-    title: "JM Traslados ⚡ | Tu Chofer Eléctrico en Montevideo",
+    title: "JM Traslados ⚡ | Tu Dongfeng Nammi Eléctrico en Montevideo",
     description:
-      "Auto 100% eléctrico, calificación 4.98⭐, viajes privados al Aeropuerto y minijuego a bordo.",
+      "Dongfeng Nammi 330 EU 100% eléctrico, ADAS, cargador inalámbrico, calificación 4.98⭐ y minijuego a bordo.",
     url: "https://jmtraslados.app",
     siteName: "JM Traslados",
     locale: "es_UY",
@@ -37,9 +37,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#06090e",
+  themeColor: "#f5f8ff",
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
 };
 
 export default function RootLayout({
@@ -50,7 +51,7 @@ export default function RootLayout({
   return (
     <html
       lang="es-UY"
-      className={`${chakraPetch.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${bricolage.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body>{children}</body>
     </html>
