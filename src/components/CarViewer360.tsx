@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, MapPin, Pause, Play, RotateCw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCw } from "lucide-react";
 
 const FRAMES = [
   { src: "/images/360/7.jpg", angle: "315°", label: "3/4 Izq.", place: "Aeropuerto de Carrasco ✈️" },
@@ -102,7 +102,7 @@ export default function CarViewer360() {
           ))}
         </div>
 
-        {/* Top badges: ángulo + ubicación Montevideo */}
+        {/* Top badge: ángulo */}
         <div
           style={{
             position: "absolute",
@@ -110,7 +110,6 @@ export default function CarViewer360() {
             left: 10,
             right: 10,
             display: "flex",
-            flexWrap: "wrap",
             justifyContent: "space-between",
             alignItems: "center",
             gap: 6,
@@ -133,25 +132,7 @@ export default function CarViewer360() {
               gap: 5,
             }}
           >
-            <RotateCw size={12} /> 360° · {current.angle}
-          </span>
-
-          <span
-            style={{
-              background: "#ffffff",
-              color: "var(--ink)",
-              border: "2px solid var(--ink)",
-              boxShadow: "0 3px 0 var(--ink)",
-              borderRadius: 999,
-              padding: "4px 10px",
-              fontSize: "0.74rem",
-              fontWeight: 800,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 4,
-            }}
-          >
-            <MapPin size={12} /> {current.place}
+            <RotateCw size={12} /> 360° · {current.angle} ({current.label})
           </span>
         </div>
 
