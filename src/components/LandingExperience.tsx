@@ -810,42 +810,6 @@ export default function LandingExperience() {
             </div>
           </section>
 
-          {/* RESEÑAS */}
-          <section className="section">
-            <div className="container">
-              <div className="section-header">
-                <span className="section-kicker">⭐ RECOMENDACIONES</span>
-                <h2 className="section-title">LO QUE DICEN LOS PASAJEROS</h2>
-              </div>
-
-              <div className="reviews-grid">
-                {SITE_CONFIG.reviews.map((rev) => (
-                  <div
-                    key={rev.name}
-                    className="pop-card"
-                    style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}
-                  >
-                    <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-                        <span style={{ color: "#f59e0b", letterSpacing: "0.08em" }}>
-                          {"★".repeat(rev.rating)}
-                        </span>
-                        <span>{rev.emoji}</span>
-                      </div>
-                      <p style={{ fontSize: "0.92rem", lineHeight: 1.55 }}>“{rev.text}”</p>
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 800, fontSize: "0.88rem" }}>{rev.name}</div>
-                      <div style={{ fontSize: "0.78rem", color: "var(--cyan-deep)", fontWeight: 700 }}>
-                        {rev.trip}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
           {/* 6. FAQ */}
           <section id="faq" className="section">
             <div className="container">

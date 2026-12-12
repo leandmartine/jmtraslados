@@ -949,18 +949,6 @@ button {
   transform: translateY(3px);
 }
 
-.reviews-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-@media (min-width: 780px) {
-  .reviews-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
 .faq-item {
   background: #ffffff;
   border: 2px solid var(--ink);

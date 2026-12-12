@@ -149,30 +149,6 @@ export const SITE_CONFIG = {
     },
   ],
 
-  reviews: [
-    {
-      name: "Martina G.",
-      trip: "Aeropuerto → Pocitos",
-      rating: 5,
-      emoji: "✈️",
-      text: "Me tocó con José en Uber y le pedí el contacto al toque. El Nammi eléctrico es una locura de lindo y silencioso, llegó 10 minutos antes a las 5 AM.",
-    },
-    {
-      name: "Federico R.",
-      trip: "Buquebus → Carrasco",
-      rating: 5,
-      emoji: "⛴️",
-      text: "Un genio total. Cargué el celu en el cargador inalámbrico y me re enganché con el jueguito del QR. El viaje pasó volando.",
-    },
-    {
-      name: "Carolina M.",
-      trip: "Montevideo → Punta del Este",
-      rating: 5,
-      emoji: "🏖️",
-      text: "Súper respetuoso, maneja impecable y pude pagar con tarjeta con POS y pedir factura electrónica para la empresa. Chofer fijo.",
-    },
-  ],
-
   faqs: [
     {
       q: "¿Cómo reservo un viaje privado directo con José?",
