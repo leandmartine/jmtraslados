@@ -19,6 +19,7 @@ import {
 import AmbientMotionCanvas from "./AmbientMotionCanvas";
 import CarViewer360 from "./CarViewer360";
 import IgnitionLoader from "./IgnitionLoader";
+import NammiBurstRain from "./NammiBurstRain";
 import RamblaRushGame from "./RamblaRushGame";
 import { SITE_CONFIG, buildWhatsAppUrl } from "@/data/siteConfig";
 
@@ -56,24 +57,70 @@ export default function LandingExperience() {
     setLoaded(true);
   }, []);
 
-  const playTurboSound = () => {
+  // Sonido tipo descarga eléctrica / flash EV (chispa + alto voltaje)
+  const playElectricFlashSound = () => {
     try {
       const AC =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AC) return;
       const ctx = new AC();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(220, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.22);
-      gain.gain.setValueAtTime(0.09, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.26);
+      const now = ctx.currentTime;
+
+      // 1) Chispa crujiente (ruido blanco con filtro bandpass descendente)
+      const bufferSize = Math.floor(ctx.sampleRate * 0.24);
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+      }
+      const whiteNoise = ctx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = "bandpass";
+      bandpass.frequency.setValueAtTime(4200, now);
+      bandpass.frequency.exponentialRampToValueAtTime(950, now + 0.22);
+      bandpass.Q.value = 1.6;
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.24, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+      whiteNoise.connect(bandpass);
+      bandpass.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      whiteNoise.start(now);
+
+      // 2) Arco eléctrico / flash de voltaje (sawtooth rápido)
+      const zapOsc = ctx.createOscillator();
+      const zapGain = ctx.createGain();
+      zapOsc.type = "sawtooth";
+      zapOsc.frequency.setValueAtTime(1750, now);
+      zapOsc.frequency.exponentialRampToValueAtTime(2950, now + 0.045);
+      zapOsc.frequency.exponentialRampToValueAtTime(340, now + 0.22);
+
+      zapGain.gain.setValueAtTime(0.09, now);
+      zapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+      zapOsc.connect(zapGain);
+      zapGain.connect(ctx.destination);
+      zapOsc.start(now);
+      zapOsc.stop(now + 0.25);
+
+      // 3) Sub-impacto eléctrico suave
+      const subOsc = ctx.createOscillator();
+      const subGain = ctx.createGain();
+      subOsc.type = "sine";
+      subOsc.frequency.setValueAtTime(160, now);
+      subOsc.frequency.exponentialRampToValueAtTime(48, now + 0.16);
+      subGain.gain.setValueAtTime(0.14, now);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+      subOsc.connect(subGain);
+      subGain.connect(ctx.destination);
+      subOsc.start(now);
+      subOsc.stop(now + 0.19);
     } catch {
       // ignore
     }
@@ -82,7 +129,7 @@ export default function LandingExperience() {
   const triggerTurboBoost = () => {
     setTurboFlash(true);
     setTurboCount((c) => c + 1);
-    playTurboSound();
+    playElectricFlashSound();
     if (typeof navigator !== "undefined" && "vibrate" in navigator) {
       try {
         navigator.vibrate([25, 30, 40]);
@@ -109,6 +156,7 @@ export default function LandingExperience() {
   return (
     <>
       {!loaded && <IgnitionLoader onComplete={handleLoaderDone} />}
+      <NammiBurstRain active={loaded} />
       <AmbientMotionCanvas />
 
       {/* BARRA DE PROGRESO DE SCROLL */}
@@ -214,14 +262,18 @@ export default function LandingExperience() {
                 initial={{ opacity: 0, scale: 0.94 }}
                 animate={{
                   opacity: 1,
-                  scale: turboFlash ? 1.03 : 1,
-                  rotate: turboFlash ? [-1, 1.5, -1, 0] : 0,
+                  scale: turboFlash ? [1, 1.03, 1] : 1,
+                  rotate: turboFlash ? [-1.2, 1.4, -0.8, 0] : 0,
                 }}
-                transition={{ type: "spring", stiffness: 260, damping: 18 }}
+                transition={{
+                  type: "tween",
+                  duration: turboFlash ? 0.34 : 0.5,
+                  ease: "easeInOut",
+                }}
               >
                 <div className="car-stage">
                   <span className="car-tag-top">
-                    {turboCount > 0 ? `💨 TURBO x${turboCount} · 160 Nm!` : "⚡ 0 KM · 0 EMISIONES"}
+                    {turboCount > 0 ? `⚡ FLASH EV x${turboCount} · 160 Nm!` : "⚡ 0 KM · 0 EMISIONES"}
                   </span>
 
                   <img
@@ -234,15 +286,15 @@ export default function LandingExperience() {
                   <AnimatePresence>
                     {turboFlash && (
                       <motion.div
-                        initial={{ opacity: 0.95 }}
+                        initial={{ opacity: 1 }}
                         animate={{ opacity: 0 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.4 }}
+                        transition={{ duration: 0.38 }}
                         style={{
                           position: "absolute",
                           inset: 0,
                           background:
-                            "radial-gradient(circle, rgba(196,255,0,0.75), rgba(0,194,255,0.4), transparent 72%)",
+                            "radial-gradient(circle, rgba(255,255,255,0.92), rgba(0,240,255,0.65), rgba(196,255,0,0.35), transparent 76%)",
                           pointerEvents: "none",
                         }}
                       />
