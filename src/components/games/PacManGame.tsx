@@ -25,28 +25,102 @@ const TILE = 20;
 const OFFSET_X = (CANVAS_W - COLS * TILE) / 2; // 10
 const OFFSET_Y = 58;
 
-const MAZE_TEMPLATE = [
-  "###################",
-  "#........#........#",
-  "#o##.###.#.###.##o#",
-  "#.................#",
-  "#.##.#.#####.#.##.#",
-  "#....#...#...#....#",
-  "####.###.#.###.####",
-  "####.#       #.####",
-  "####.# ##-## #.####",
-  "    .  #GGG#  .    ",
-  "####.# ##### #.####",
-  "####.#       #.####",
-  "####.# ##### #.####",
-  "#........#........#",
-  "#.##.###.#.###.##.#",
-  "#o.#.....P.....#.o#",
-  "##.#.#.#####.#.#.##",
-  "#....#...#...#....#",
-  "#.######.#.######.#",
-  "#.................#",
-  "###################",
+interface MazeTheme {
+  name: string;
+  wallFill: string;
+  wallStroke: string;
+  pelletColor: string;
+  layout: string[];
+}
+
+const MAZES: MazeTheme[] = [
+  {
+    name: "RAMBLA CLÁSICO",
+    wallFill: "#1e3a8a",
+    wallStroke: "#00c2ff",
+    pelletColor: "#c4ff00",
+    layout: [
+      "###################",
+      "#........#........#",
+      "#o##.###.#.###.##o#",
+      "#.................#",
+      "#.##.#.#####.#.##.#",
+      "#....#...#...#....#",
+      "####.###.#.###.####",
+      "####.#       #.####",
+      "####.# ##-## #.####",
+      "    .  #GGG#  .    ",
+      "####.# ##### #.####",
+      "####.#       #.####",
+      "####.# ##### #.####",
+      "#........#........#",
+      "#.##.###.#.###.##.#",
+      "#o.#.....P.....#.o#",
+      "##.#.#.#####.#.#.##",
+      "#....#...#...#....#",
+      "#.######.#.######.#",
+      "#.................#",
+      "###################",
+    ],
+  },
+  {
+    name: "CENTRO TURBO",
+    wallFill: "#3b0764",
+    wallStroke: "#c084fc",
+    pelletColor: "#fde047",
+    layout: [
+      "###################",
+      "#o...............o#",
+      "#.###.##.#.##.###.#",
+      "#...#....#....#...#",
+      "#.#.#.#######.#.#.#",
+      "#.#.............#.#",
+      "#.#.###.#.#.###.#.#",
+      "#....#       #....#",
+      "####.# ##-## #.####",
+      "    .  #GGG#  .    ",
+      "####.# ##### #.####",
+      "#....#       #....#",
+      "#.##.###.#.###.##.#",
+      "#.................#",
+      "#.###.##.#.##.###.#",
+      "#o..#....P....#..o#",
+      "###.#.###.###.#.###",
+      "#.................#",
+      "#.####.##.##.####.#",
+      "#.................#",
+      "###################",
+    ],
+  },
+  {
+    name: "CARRASCO PRO",
+    wallFill: "#431407",
+    wallStroke: "#ff5c39",
+    pelletColor: "#38bdf8",
+    layout: [
+      "###################",
+      "#o..#.........#..o#",
+      "#.#.#.###.###.#.#.#",
+      "#.#.............#.#",
+      "#.#.##.##.##.##.#.#",
+      "  ...............  ",
+      "####.#.##.##.#.####",
+      "####.#       #.####",
+      "####.# ##-## #.####",
+      "    .  #GGG#  .    ",
+      "####.# ##### #.####",
+      "#....#       #....#",
+      "#.##.#.#####.#.##.#",
+      "#.................#",
+      "#.###.###.###.###.#",
+      "#o....#..P..#....o#",
+      "##.##.#.###.#.##.##",
+      "#.....#.....#.....#",
+      "#.###.###.###.###.#",
+      "#.................#",
+      "###################",
+    ],
+  },
 ];
 
 type Vec = { dx: number; dy: number };
@@ -78,6 +152,14 @@ interface Ghost {
   frightened: boolean;
 }
 
+interface BonusFruit {
+  x: number;
+  y: number;
+  emoji: string;
+  pts: number;
+  expiresAt: number;
+}
+
 interface FloatingText {
   x: number;
   y: number;
@@ -96,8 +178,12 @@ interface Particle {
   size: number;
 }
 
-function buildGrid(): string[][] {
-  return MAZE_TEMPLATE.map((row) => row.split(""));
+function getMazeForLevel(level: number): MazeTheme {
+  return MAZES[(level - 1) % MAZES.length];
+}
+
+function buildGrid(level: number): string[][] {
+  return getMazeForLevel(level).layout.map((row) => row.split(""));
 }
 
 function countPellets(grid: string[][]): number {
@@ -110,28 +196,144 @@ function countPellets(grid: string[][]): number {
   return c;
 }
 
+function wrapCol(col: number): number {
+  return ((col % COLS) + COLS) % COLS;
+}
+
 function isWallForPac(grid: string[][], col: number, row: number): boolean {
   if (row < 0 || row >= ROWS) return true;
-  const wrappedCol = ((col % COLS) + COLS) % COLS;
-  const ch = grid[row][wrappedCol];
+  const ch = grid[row][wrapCol(col)];
   return ch === "#" || ch === "-" || ch === "G";
 }
 
 function isWallForGhost(grid: string[][], col: number, row: number, allowDoor: boolean): boolean {
   if (row < 0 || row >= ROWS) return true;
-  const wrappedCol = ((col % COLS) + COLS) % COLS;
-  const ch = grid[row][wrappedCol];
+  const ch = grid[row][wrapCol(col)];
   if (ch === "#") return true;
   if (ch === "-" && !allowDoor) return true;
+  if (ch === "G" && !allowDoor) return true;
   return false;
 }
 
-function createGhosts(now: number): Ghost[] {
+// BFS shortest-path next direction so ghosts navigate corridors intelligently
+function findBestDirBFS(
+  grid: string[][],
+  startCol: number,
+  startRow: number,
+  targetCol: number,
+  targetRow: number,
+  allowedFirstDirs: Dir4[]
+): Dir4 | null {
+  const sc = wrapCol(startCol);
+  const tc = wrapCol(Math.round(targetCol));
+  const tr = Math.max(1, Math.min(ROWS - 2, Math.round(targetRow)));
+
+  if (sc === tc && startRow === tr) return allowedFirstDirs[0] || null;
+
+  const visited = new Uint8Array(ROWS * COLS);
+  visited[startRow * COLS + sc] = 1;
+
+  const queueC: number[] = [];
+  const queueR: number[] = [];
+  const queueFirst: Dir4[] = [];
+
+  for (const d of allowedFirstDirs) {
+    const dv = DIR_VEC[d];
+    const nc = wrapCol(sc + dv.dx);
+    const nr = startRow + dv.dy;
+    if (!isWallForGhost(grid, nc, nr, false)) {
+      const key = nr * COLS + nc;
+      if (!visited[key]) {
+        visited[key] = 1;
+        if (nc === tc && nr === tr) return d;
+        queueC.push(nc);
+        queueR.push(nr);
+        queueFirst.push(d);
+      }
+    }
+  }
+
+  let head = 0;
+  let bestDir: Dir4 | null = null;
+  let bestDist = Infinity;
+
+  while (head < queueC.length) {
+    const c = queueC[head];
+    const r = queueR[head];
+    const first = queueFirst[head];
+    head++;
+
+    const dist = Math.abs(c - tc) + Math.abs(r - tr);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestDir = first;
+    }
+
+    for (const d of ALL_DIRS) {
+      const dv = DIR_VEC[d];
+      const nc = wrapCol(c + dv.dx);
+      const nr = r + dv.dy;
+      if (nr < 0 || nr >= ROWS) continue;
+      const key = nr * COLS + nc;
+      if (visited[key] || isWallForGhost(grid, nc, nr, false)) continue;
+      visited[key] = 1;
+      if (nc === tc && nr === tr) return first;
+      queueC.push(nc);
+      queueR.push(nr);
+      queueFirst.push(first);
+    }
+  }
+
+  return bestDir;
+}
+
+function createGhosts(now: number, level: number): Ghost[] {
+  const delayScale = Math.max(0.45, 1 - (level - 1) * 0.14);
   return [
-    { id: 0, name: "Blinky", color: "#ff5c39", x: 9, y: 7, dir: "left", inHouse: false, releaseAt: now, frightened: false },
-    { id: 1, name: "Pinky", color: "#f472b6", x: 9, y: 9, dir: "up", inHouse: true, releaseAt: now + 2200, frightened: false },
-    { id: 2, name: "Inky", color: "#00c2ff", x: 8, y: 9, dir: "up", inHouse: true, releaseAt: now + 4800, frightened: false },
-    { id: 3, name: "Clyde", color: "#ffb800", x: 10, y: 9, dir: "up", inHouse: true, releaseAt: now + 7500, frightened: false },
+    {
+      id: 0,
+      name: "Blinky",
+      color: "#ff5c39",
+      x: 9,
+      y: 7,
+      dir: "left",
+      inHouse: false,
+      releaseAt: now,
+      frightened: false,
+    },
+    {
+      id: 1,
+      name: "Pinky",
+      color: "#f472b6",
+      x: 9,
+      y: 9,
+      dir: "up",
+      inHouse: true,
+      releaseAt: now + Math.round(1100 * delayScale),
+      frightened: false,
+    },
+    {
+      id: 2,
+      name: "Inky",
+      color: "#00c2ff",
+      x: 8,
+      y: 9,
+      dir: "up",
+      inHouse: true,
+      releaseAt: now + Math.round(2800 * delayScale),
+      frightened: false,
+    },
+    {
+      id: 3,
+      name: "Clyde",
+      color: "#ffb800",
+      x: 10,
+      y: 9,
+      dir: "up",
+      inHouse: true,
+      releaseAt: now + Math.round(4600 * delayScale),
+      frightened: false,
+    },
   ];
 }
 
@@ -165,8 +367,9 @@ export default function PacManGame({
 
   const gameRef = useRef({
     running: false,
-    grid: buildGrid(),
-    pelletsLeft: countPellets(buildGrid()),
+    grid: buildGrid(1),
+    totalPellets: countPellets(buildGrid(1)),
+    pelletsLeft: countPellets(buildGrid(1)),
     score: 0,
     lives: 3,
     level: 1,
@@ -178,8 +381,13 @@ export default function PacManGame({
     frightUntil: 0,
     ghostCombo: 0,
     pauseUntil: 0,
+    bannerText: "",
+    bannerSub: "",
+    bannerUntil: 0,
     shake: 0,
-    ghosts: createGhosts(0),
+    ghosts: createGhosts(0, 1),
+    fruit: null as BonusFruit | null,
+    fruitSpawnedCount: 0,
     particles: [] as Particle[],
     popups: [] as FloatingText[],
     lastChompAt: 0,
@@ -192,11 +400,13 @@ export default function PacManGame({
 
   const startGame = useCallback(() => {
     const now = performance.now();
-    const g = buildGrid();
+    const g = buildGrid(1);
+    const total = countPellets(g);
     const s = gameRef.current;
     s.running = true;
     s.grid = g;
-    s.pelletsLeft = countPellets(g);
+    s.totalPellets = total;
+    s.pelletsLeft = total;
     s.score = 0;
     s.lives = 3;
     s.level = 1;
@@ -206,9 +416,14 @@ export default function PacManGame({
     s.nextDir = "left";
     s.frightUntil = 0;
     s.ghostCombo = 0;
-    s.pauseUntil = now + 450;
+    s.pauseUntil = now + 900;
+    s.bannerText = "NIVEL 1";
+    s.bannerSub = getMazeForLevel(1).name;
+    s.bannerUntil = now + 1300;
     s.shake = 0;
-    s.ghosts = createGhosts(now + 450);
+    s.ghosts = createGhosts(now + 900, 1);
+    s.fruit = null;
+    s.fruitSpawnedCount = 0;
     s.particles = [];
     s.popups = [];
 
@@ -273,7 +488,7 @@ export default function PacManGame({
       }
     };
 
-    const resetPositions = (now: number) => {
+    const resetPositions = (now: number, lvl: number, pauseMs = 1000) => {
       const s = gameRef.current;
       s.pacX = 9;
       s.pacY = 15;
@@ -281,8 +496,82 @@ export default function PacManGame({
       s.nextDir = "left";
       s.frightUntil = 0;
       s.ghostCombo = 0;
-      s.pauseUntil = now + 900;
-      s.ghosts = createGhosts(now + 900);
+      s.pauseUntil = now + pauseMs;
+      s.ghosts = createGhosts(now + pauseMs, lvl);
+    };
+
+    const chooseGhostDir = (
+      g: Ghost,
+      tileX: number,
+      tileY: number,
+      isFright: boolean,
+      s: typeof gameRef.current
+    ): Dir4 => {
+      const nonReverse = ALL_DIRS.filter((d) => {
+        if (d === OPPOSITE[g.dir]) return false;
+        const dv = DIR_VEC[d];
+        return !isWallForGhost(s.grid, tileX + dv.dx, tileY + dv.dy, false);
+      });
+
+      const choices =
+        nonReverse.length > 0
+          ? nonReverse
+          : ALL_DIRS.filter((d) => {
+              const dv = DIR_VEC[d];
+              return !isWallForGhost(s.grid, tileX + dv.dx, tileY + dv.dy, false);
+            });
+
+      if (choices.length === 0) return g.dir;
+      if (choices.length === 1) return choices[0];
+
+      if (isFright) {
+        // Flee away from Pac-Man
+        choices.sort((a, b) => {
+          const va = DIR_VEC[a];
+          const vb = DIR_VEC[b];
+          const da = Math.hypot(tileX + va.dx - s.pacX, tileY + va.dy - s.pacY);
+          const db = Math.hypot(tileX + vb.dx - s.pacX, tileY + vb.dy - s.pacY);
+          return db - da;
+        });
+        return Math.random() < 0.78 ? choices[0] : choices[Math.floor(Math.random() * choices.length)];
+      }
+
+      // Personality-based targets
+      let tx = s.pacX;
+      let ty = s.pacY;
+
+      if (g.id === 0) {
+        // Blinky: relentless direct chaser
+        tx = s.pacX;
+        ty = s.pacY;
+      } else if (g.id === 1) {
+        // Pinky: ambushes 4 tiles ahead of Pac-Man
+        tx = s.pacX + DIR_VEC[s.pacDir].dx * 4;
+        ty = s.pacY + DIR_VEC[s.pacDir].dy * 4;
+      } else if (g.id === 2) {
+        // Inky: pincer flank using Blinky's position
+        const blinky = s.ghosts[0];
+        const aheadX = s.pacX + DIR_VEC[s.pacDir].dx * 2;
+        const aheadY = s.pacY + DIR_VEC[s.pacDir].dy * 2;
+        tx = aheadX + (aheadX - blinky.x);
+        ty = aheadY + (aheadY - blinky.y);
+      } else {
+        // Clyde: hunts aggressively when far, circles bottom-left when very close
+        const dPac = Math.hypot(tileX - s.pacX, tileY - s.pacY);
+        if (dPac < 4.5) {
+          tx = 1;
+          ty = ROWS - 2;
+        }
+      }
+
+      // Smart BFS pathfinding with high accuracy scaling with level
+      const smartChance = Math.min(0.96, 0.8 + (s.level - 1) * 0.05);
+      if (Math.random() < smartChance) {
+        const bfsDir = findBestDirBFS(s.grid, tileX, tileY, tx, ty, choices);
+        if (bfsDir) return bfsDir;
+      }
+
+      return choices[Math.floor(Math.random() * choices.length)];
     };
 
     let raf = 0;
@@ -292,10 +581,11 @@ export default function PacManGame({
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       const s = gameRef.current;
+      const theme = getMazeForLevel(s.level);
 
       // Update game physics
       if (s.running && now >= s.pauseUntil) {
-        const pacSpeed = Math.min(7.2, 5.4 + (s.level - 1) * 0.35);
+        const pacSpeed = Math.min(7.2, 5.5 + (s.level - 1) * 0.3);
         s.mouthPhase += dt * 15;
 
         // Instant 180 reversal
@@ -306,7 +596,7 @@ export default function PacManGame({
         // Check queued turn near tile center
         const cx = Math.round(s.pacX);
         const cy = Math.round(s.pacY);
-        const nearCenter = Math.abs(s.pacX - cx) < 0.2 && Math.abs(s.pacY - cy) < 0.2;
+        const nearCenter = Math.abs(s.pacX - cx) < 0.22 && Math.abs(s.pacY - cy) < 0.22;
 
         if (nearCenter && s.nextDir !== s.pacDir) {
           const nv = DIR_VEC[s.nextDir];
@@ -322,7 +612,6 @@ export default function PacManGame({
         const nextX = s.pacX + pv.dx * pacSpeed * dt;
         const nextY = s.pacY + pv.dy * pacSpeed * dt;
 
-        // Check ahead tile
         const aheadCol = pv.dx > 0 ? Math.ceil(nextX) : pv.dx < 0 ? Math.floor(nextX) : Math.round(nextX);
         const aheadRow = pv.dy > 0 ? Math.ceil(nextY) : pv.dy < 0 ? Math.floor(nextY) : Math.round(nextY);
 
@@ -339,7 +628,7 @@ export default function PacManGame({
         if (s.pacX > COLS - 0.5) s.pacX = -0.5;
 
         // Eat pellets
-        const tileCol = ((Math.round(s.pacX) % COLS) + COLS) % COLS;
+        const tileCol = wrapCol(Math.round(s.pacX));
         const tileRow = Math.max(0, Math.min(ROWS - 1, Math.round(s.pacY)));
         const cell = s.grid[tileRow][tileCol];
 
@@ -357,7 +646,7 @@ export default function PacManGame({
             }
           } else {
             s.score += 50;
-            s.frightUntil = now + Math.max(4500, 7200 - (s.level - 1) * 500);
+            s.frightUntil = now + Math.max(3600, 6500 - (s.level - 1) * 650);
             s.ghostCombo = 0;
             for (const g of s.ghosts) {
               if (!g.inHouse) {
@@ -377,29 +666,72 @@ export default function PacManGame({
 
           setScore(s.score);
 
+          // Spawn bonus fruit halfway through level
+          const eaten = s.totalPellets - s.pelletsLeft;
+          if (
+            !s.fruit &&
+            ((s.fruitSpawnedCount === 0 && eaten >= Math.floor(s.totalPellets * 0.35)) ||
+              (s.fruitSpawnedCount === 1 && eaten >= Math.floor(s.totalPellets * 0.72)))
+          ) {
+            s.fruitSpawnedCount++;
+            const fruitPool = [
+              { emoji: "🍒", pts: 150 },
+              { emoji: "🧉", pts: 250 },
+              { emoji: "⚡", pts: 350 },
+            ];
+            const pick = fruitPool[(s.level + s.fruitSpawnedCount - 2) % fruitPool.length];
+            s.fruit = {
+              x: 9,
+              y: 11,
+              emoji: pick.emoji,
+              pts: pick.pts,
+              expiresAt: now + 9500,
+            };
+          }
+
           // Level cleared!
           if (s.pelletsLeft <= 0) {
             s.level += 1;
-            s.score += 250;
+            const bonus = 250 * s.level;
+            s.score += bonus;
             setLevel(s.level);
             setScore(s.score);
-            s.grid = buildGrid();
-            s.pelletsLeft = countPellets(s.grid);
-            resetPositions(now);
-            s.popups.push({
-              x: CANVAS_W / 2,
-              y: CANVAS_H / 2,
-              text: `NIVEL ${s.level}! +250`,
-              color: "#c4ff00",
-              life: 1.4,
-            });
+            s.grid = buildGrid(s.level);
+            s.totalPellets = countPellets(s.grid);
+            s.pelletsLeft = s.totalPellets;
+            s.fruit = null;
+            s.fruitSpawnedCount = 0;
+            resetPositions(now, s.level, 1400);
+            s.bannerText = `NIVEL ${s.level}!`;
+            s.bannerSub = `${getMazeForLevel(s.level).name} · +${bonus} PTS`;
+            s.bannerUntil = now + 1800;
             playArcadeNotes(soundRef.current, [
               { freq: 523, delay: 0, dur: 0.1, type: "triangle" },
               { freq: 659, delay: 0.1, dur: 0.1, type: "triangle" },
               { freq: 784, delay: 0.2, dur: 0.1, type: "triangle" },
-              { freq: 1046, delay: 0.3, dur: 0.22, type: "triangle" },
+              { freq: 1046, delay: 0.3, dur: 0.24, type: "triangle" },
             ]);
             vibrateDevice([30, 40, 30]);
+          }
+        }
+
+        // Bonus fruit check
+        if (s.fruit) {
+          if (now >= s.fruit.expiresAt) {
+            s.fruit = null;
+          } else if (Math.hypot(s.pacX - s.fruit.x, s.pacY - s.fruit.y) < 0.72) {
+            const fx = OFFSET_X + s.fruit.x * TILE + TILE / 2;
+            const fy = OFFSET_Y + s.fruit.y * TILE + TILE / 2;
+            s.score += s.fruit.pts;
+            setScore(s.score);
+            spawnBurst(fx, fy, "#ffb800", 18);
+            s.popups.push({ x: fx, y: fy, text: `+${s.fruit.pts}`, color: "#ffb800", life: 1.2 });
+            playArcadeNotes(soundRef.current, [
+              { freq: 660, delay: 0, dur: 0.08, type: "triangle" },
+              { freq: 990, delay: 0.08, dur: 0.14, type: "triangle" },
+            ]);
+            vibrateDevice(22);
+            s.fruit = null;
           }
         }
 
@@ -409,15 +741,14 @@ export default function PacManGame({
           for (const g of s.ghosts) g.frightened = false;
         }
 
-        // Update Ghosts
+        // Update Ghosts (FIXED smooth grid crossing + BFS AI)
         for (const g of s.ghosts) {
           if (g.inHouse) {
             if (now >= g.releaseAt) {
-              // Exit ghost house smoothly to (9, 7)
               const targetX = 9;
               const targetY = 7;
-              const exitSpd = 3.2 * dt;
-              if (Math.abs(g.x - targetX) > 0.08) {
+              const exitSpd = 3.8 * dt;
+              if (Math.abs(g.x - targetX) > 0.06) {
                 g.x += Math.sign(targetX - g.x) * Math.min(exitSpd, Math.abs(targetX - g.x));
               } else {
                 g.x = targetX;
@@ -425,8 +756,8 @@ export default function PacManGame({
                 if (g.y <= targetY) {
                   g.y = targetY;
                   g.inHouse = false;
-                  g.dir = Math.random() < 0.5 ? "left" : "right";
                   g.frightened = now < s.frightUntil;
+                  g.dir = chooseGhostDir(g, 9, 7, g.frightened, s);
                 }
               }
             }
@@ -434,95 +765,82 @@ export default function PacManGame({
           }
 
           const isFright = g.frightened && now < s.frightUntil;
-          const baseGhostSpeed = Math.min(6.4, 4.35 + (s.level - 1) * 0.32 + g.id * 0.08);
+          const baseGhostSpeed = Math.min(6.9, 4.75 + (s.level - 1) * 0.36 + (3 - g.id) * 0.08);
           const gSpeed = isFright ? baseGhostSpeed * 0.62 : baseGhostSpeed;
 
           const gv = DIR_VEC[g.dir];
+          const step = gSpeed * dt;
           const prevX = g.x;
           const prevY = g.y;
-          g.x += gv.dx * gSpeed * dt;
-          g.y += gv.dy * gSpeed * dt;
+          g.x += gv.dx * step;
+          g.y += gv.dy * step;
 
-          // Tunnel wrap
-          if (g.x < -0.5) g.x = COLS - 0.5;
-          if (g.x > COLS - 0.5) g.x = -0.5;
+          // Handle horizontal tunnel wrap first (skip turn-check on wrap frame)
+          if (g.x < -0.5) {
+            g.x = COLS - 0.5;
+          } else if (g.x > COLS - 0.5) {
+            g.x = -0.5;
+          } else {
+            // Strictly detect crossing a tile center in movement direction
+            let crossed = false;
+            let tileX = Math.round(prevX);
+            let tileY = Math.round(prevY);
+            let overshoot = 0;
 
-          const gcx = Math.round(g.x);
-          const gcy = Math.round(g.y);
-          const crossedCenter =
-            (gv.dx > 0 && prevX <= gcx && g.x >= gcx) ||
-            (gv.dx < 0 && prevX >= gcx && g.x <= gcx) ||
-            (gv.dy > 0 && prevY <= gcy && g.y >= gcy) ||
-            (gv.dy < 0 && prevY >= gcy && g.y <= gcy);
+            if (gv.dx > 0 && Math.floor(prevX) < Math.floor(g.x)) {
+              crossed = true;
+              tileX = Math.floor(g.x);
+              tileY = Math.round(g.y);
+              overshoot = g.x - tileX;
+            } else if (gv.dx < 0 && Math.ceil(prevX) > Math.ceil(g.x)) {
+              crossed = true;
+              tileX = Math.ceil(g.x);
+              tileY = Math.round(g.y);
+              overshoot = tileX - g.x;
+            } else if (gv.dy > 0 && Math.floor(prevY) < Math.floor(g.y)) {
+              crossed = true;
+              tileX = Math.round(g.x);
+              tileY = Math.floor(g.y);
+              overshoot = g.y - tileY;
+            } else if (gv.dy < 0 && Math.ceil(prevY) > Math.ceil(g.y)) {
+              crossed = true;
+              tileX = Math.round(g.x);
+              tileY = Math.ceil(g.y);
+              overshoot = tileY - g.y;
+            }
 
-          const blocked = isWallForGhost(
-            s.grid,
-            gv.dx > 0 ? Math.ceil(g.x) : gv.dx < 0 ? Math.floor(g.x) : gcx,
-            gv.dy > 0 ? Math.ceil(g.y) : gv.dy < 0 ? Math.floor(g.y) : gcy,
-            false
-          );
+            // Safety check if ghost somehow faces a wall immediately
+            const aheadBlocked = isWallForGhost(
+              s.grid,
+              gv.dx > 0 ? Math.ceil(g.x) : gv.dx < 0 ? Math.floor(g.x) : Math.round(g.x),
+              gv.dy > 0 ? Math.ceil(g.y) : gv.dy < 0 ? Math.floor(g.y) : Math.round(g.y),
+              false
+            );
 
-          if (crossedCenter || blocked) {
-            g.x = gcx;
-            g.y = gcy;
+            if (crossed || aheadBlocked) {
+              const snapX = crossed ? tileX : Math.round(prevX);
+              const snapY = crossed ? tileY : Math.round(prevY);
+              g.x = snapX;
+              g.y = snapY;
 
-            const validDirs = ALL_DIRS.filter((d) => {
-              if (d === OPPOSITE[g.dir]) return false;
-              const dv = DIR_VEC[d];
-              return !isWallForGhost(s.grid, gcx + dv.dx, gcy + dv.dy, false);
-            });
+              const nextDir = chooseGhostDir(g, snapX, snapY, isFright, s);
+              g.dir = nextDir;
 
-            const choices =
-              validDirs.length > 0
-                ? validDirs
-                : ALL_DIRS.filter((d) => {
-                    const dv = DIR_VEC[d];
-                    return !isWallForGhost(s.grid, gcx + dv.dx, gcy + dv.dy, false);
-                  });
-
-            if (choices.length > 0) {
-              if (isFright) {
-                // Flee from Pac-Man
-                choices.sort((a, b) => {
-                  const va = DIR_VEC[a];
-                  const vb = DIR_VEC[b];
-                  const da = Math.hypot(gcx + va.dx - s.pacX, gcy + va.dy - s.pacY);
-                  const db = Math.hypot(gcx + vb.dx - s.pacX, gcy + vb.dy - s.pacY);
-                  return db - da;
-                });
-                g.dir = Math.random() < 0.72 ? choices[0] : choices[Math.floor(Math.random() * choices.length)];
-              } else {
-                // Personality target
-                let tx = s.pacX;
-                let ty = s.pacY;
-                if (g.id === 1) {
-                  tx += DIR_VEC[s.pacDir].dx * 3;
-                  ty += DIR_VEC[s.pacDir].dy * 3;
-                } else if (g.id === 2) {
-                  tx -= DIR_VEC[s.pacDir].dx * 2;
-                  ty -= DIR_VEC[s.pacDir].dy * 2;
-                } else if (g.id === 3 && Math.hypot(gcx - s.pacX, gcy - s.pacY) < 5) {
-                  tx = 1;
-                  ty = ROWS - 2;
-                }
-
-                choices.sort((a, b) => {
-                  const va = DIR_VEC[a];
-                  const vb = DIR_VEC[b];
-                  const da = Math.hypot(gcx + va.dx - tx, gcy + va.dy - ty);
-                  const db = Math.hypot(gcx + vb.dx - tx, gcy + vb.dy - ty);
-                  return da - db;
-                });
-
-                const chaseChance = Math.min(0.88, 0.65 + (s.level - 1) * 0.05);
-                g.dir = Math.random() < chaseChance ? choices[0] : choices[Math.floor(Math.random() * choices.length)];
+              // Carry over remaining movement into chosen direction
+              const ndv = DIR_VEC[nextDir];
+              if (
+                overshoot > 0 &&
+                !isWallForGhost(s.grid, snapX + ndv.dx, snapY + ndv.dy, false)
+              ) {
+                g.x += ndv.dx * overshoot;
+                g.y += ndv.dy * overshoot;
               }
             }
           }
 
           // Check Pac-Man vs Ghost collision
           const dist = Math.hypot(g.x - s.pacX, g.y - s.pacY);
-          if (dist < 0.68) {
+          if (dist < 0.72) {
             const gxPx = OFFSET_X + g.x * TILE + TILE / 2;
             const gyPx = OFFSET_Y + g.y * TILE + TILE / 2;
 
@@ -535,7 +853,7 @@ export default function PacManGame({
               g.y = 9;
               g.inHouse = true;
               g.frightened = false;
-              g.releaseAt = now + 2600;
+              g.releaseAt = now + 2200;
               spawnBurst(gxPx, gyPx, "#00c2ff", 18);
               s.popups.push({ x: gxPx, y: gyPx, text: `+${pts}`, color: "#00c2ff", life: 1.1 });
               playArcadeTone(soundRef.current, 620, 0.16, "sine", 0.09, 1180);
@@ -558,7 +876,10 @@ export default function PacManGame({
                 setGameState("gameover");
                 handleGameEndRef.current(s.score);
               } else {
-                resetPositions(now);
+                resetPositions(now, s.level, 1000);
+                s.bannerText = "¡PREPARADO!";
+                s.bannerSub = `TE QUEDAN ${s.lives} ${s.lives === 1 ? "VIDA" : "VIDAS"}`;
+                s.bannerUntil = now + 1000;
               }
               break;
             }
@@ -577,7 +898,7 @@ export default function PacManGame({
       ctx.fillStyle = "#0f172a";
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      // Subtle arcade grid glow
+      // Subtle arena glow
       ctx.fillStyle = "rgba(0, 194, 255, 0.04)";
       ctx.fillRect(OFFSET_X, OFFSET_Y, COLS * TILE, ROWS * TILE);
 
@@ -589,18 +910,18 @@ export default function PacManGame({
           const y = OFFSET_Y + r * TILE;
 
           if (ch === "#") {
-            ctx.fillStyle = "#1e3a8a";
+            ctx.fillStyle = theme.wallFill;
             ctx.beginPath();
             ctx.roundRect(x + 1.5, y + 1.5, TILE - 3, TILE - 3, 5);
             ctx.fill();
-            ctx.strokeStyle = "#00c2ff";
+            ctx.strokeStyle = theme.wallStroke;
             ctx.lineWidth = 1.4;
             ctx.stroke();
           } else if (ch === "-") {
             ctx.fillStyle = "#f472b6";
             ctx.fillRect(x + 1, y + TILE / 2 - 2, TILE - 2, 4);
           } else if (ch === ".") {
-            ctx.fillStyle = "#c4ff00";
+            ctx.fillStyle = theme.pelletColor;
             ctx.beginPath();
             ctx.arc(x + TILE / 2, y + TILE / 2, 2.7, 0, Math.PI * 2);
             ctx.fill();
@@ -616,6 +937,20 @@ export default function PacManGame({
             ctx.fill();
           }
         }
+      }
+
+      // Draw Bonus Fruit
+      if (s.fruit) {
+        const fx = OFFSET_X + s.fruit.x * TILE + TILE / 2;
+        const fy = OFFSET_Y + s.fruit.y * TILE + TILE / 2 + Math.sin(now * 0.01) * 2;
+        ctx.fillStyle = "rgba(255, 184, 0, 0.25)";
+        ctx.beginPath();
+        ctx.arc(fx, fy, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "17px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(s.fruit.emoji, fx, fy + 1);
       }
 
       // Draw Pac-Man
@@ -647,7 +982,7 @@ export default function PacManGame({
 
       // Draw Ghosts
       const frightRemaining = s.frightUntil - now;
-      const flashWhite = frightRemaining > 0 && frightRemaining < 1900 && Math.floor(now / 160) % 2 === 0;
+      const flashWhite = frightRemaining > 0 && frightRemaining < 1800 && Math.floor(now / 150) % 2 === 0;
 
       for (const g of s.ghosts) {
         const gx = OFFSET_X + g.x * TILE + TILE / 2;
@@ -657,15 +992,14 @@ export default function PacManGame({
 
         ctx.fillStyle = bodyColor;
         ctx.beginPath();
-        ctx.arc(gx, gy - 1.5, 8.5, Math.PI, 0, false);
-        ctx.lineTo(gx + 8.5, gy + 8);
-        // Wavy bottom skirt
-        const wave = Math.sin(now * 0.015 + g.id) > 0 ? 1.5 : -1.5;
+        ctx.arc(gx, gy - 1.5, 8.6, Math.PI, 0, false);
+        ctx.lineTo(gx + 8.6, gy + 8);
+        const wave = Math.sin(now * 0.016 + g.id) > 0 ? 1.5 : -1.5;
         ctx.lineTo(gx + 5, gy + 5.5 + wave * 0.4);
         ctx.lineTo(gx + 1.5, gy + 8);
         ctx.lineTo(gx - 1.5, gy + 5.5 - wave * 0.4);
         ctx.lineTo(gx - 5, gy + 8);
-        ctx.lineTo(gx - 8.5, gy + 6);
+        ctx.lineTo(gx - 8.6, gy + 6);
         ctx.closePath();
         ctx.fill();
 
@@ -685,7 +1019,6 @@ export default function PacManGame({
           ctx.lineTo(gx + 4.5, gy + 3);
           ctx.stroke();
         } else {
-          // Expressive directional eyes
           const dv = DIR_VEC[g.dir];
           ctx.fillStyle = "#ffffff";
           ctx.beginPath();
@@ -736,11 +1069,32 @@ export default function PacManGame({
       ctx.globalAlpha = 1;
       s.popups = alivePopups;
 
-      // Footer hint inside canvas bottom strip
-      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      // Level / Ready banner
+      if (s.running && now < s.bannerUntil) {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+        ctx.strokeStyle = "#c4ff00";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(70, 224, 260, 62, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#c4ff00";
+        ctx.font = "800 20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(s.bannerText, CANVAS_W / 2, 246);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 11px monospace";
+        ctx.fillText(s.bannerSub, CANVAS_W / 2, 269);
+      }
+
+      // Footer info strip inside canvas
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
       ctx.font = "700 10px monospace";
       ctx.textAlign = "center";
-      ctx.fillText(`NIVEL ${s.level} · DESLIZÁ EN LA PANTALLA O USÁ LAS FLECHAS`, CANVAS_W / 2, CANVAS_H - 8);
+      ctx.fillText(`NIVEL ${s.level} · ${theme.name} · QUEDAN ${s.pelletsLeft} PUNTOS`, CANVAS_W / 2, CANVAS_H - 8);
 
       ctx.restore();
       raf = requestAnimationFrame(loop);
@@ -797,6 +1151,9 @@ export default function PacManGame({
 
           <div className="game-hud-top">
             <div className="hud-pill">🟡 {score}</div>
+            <div className="hud-pill" style={{ background: "var(--cyan)" }}>
+              NV {level}
+            </div>
             <div className="hud-pill" style={{ background: "#fecdd3" }}>
               {"❤️".repeat(Math.max(0, lives)) || "💀"}
             </div>
@@ -812,8 +1169,8 @@ export default function PacManGame({
                 NAMMI PAC-MAN
               </h3>
               <p style={{ color: "var(--ink-soft)", fontSize: "0.9rem", maxWidth: 280 }}>
-                Comé todos los puntos del laberinto, agarrá los <strong>orbes grandes</strong> para
-                cazar fantasmas y pasá de nivel. Deslizá el dedo o usá el pad de abajo.
+                Comé todos los puntos para pasar de nivel (¡3 laberintos distintos!), agarrá los{" "}
+                <strong>orbes grandes</strong> para cazar fantasmas y atrapá bonus 🍒🧉.
               </p>
               <button type="button" className="btn-primary" onClick={startGame}>
                 <Zap size={18} /> JUGAR PAC-MAN
@@ -856,7 +1213,7 @@ export default function PacManGame({
             <span className="hud-pill">• +10 pts</span>
             <span className="hud-pill">⚡ Poder +50</span>
             <span className="hud-pill">👻 Cazar +200..1600</span>
-            <span className="hud-pill">🏁 Nivel {level}</span>
+            <span className="hud-pill">🍒 Bonus +150..350</span>
           </div>
         )}
       </div>
