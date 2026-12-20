@@ -744,82 +744,61 @@ button {
   height: 100%;
 }
 
-/* ================= ARCADE SELECTOR & D-PAD ================= */
+/* ================= ARCADE SELECTOR (COMPACT PILLS) & D-PAD ================= */
 .arcade-selector {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-@media (max-width: 639px) {
-  .arcade-selector > .arcade-tab:last-child:nth-child(odd) {
-    grid-column: span 2;
-    flex-direction: row;
-    gap: 10px;
-    padding: 10px 14px;
-  }
-}
-
-@media (min-width: 640px) {
-  .arcade-selector {
-    grid-template-columns: repeat(5, 1fr);
-  }
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
 }
 
 .arcade-tab {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 11px 8px;
-  border-radius: 18px;
+  gap: 5px;
+  padding: 6px 11px;
+  min-height: 36px;
+  border-radius: 999px;
   background: #ffffff;
-  border: 2.5px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
-  text-align: center;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+  white-space: nowrap;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.14s ease;
 }
 
-.arcade-tab:hover {
-  transform: translateY(-2px);
+.arcade-tab:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--ink);
 }
 
 .arcade-tab.active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--ink);
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--ink);
 }
 
 .arcade-tab-emoji {
-  font-size: 1.55rem;
-  line-height: 1.1;
+  font-size: 0.95rem;
+  line-height: 1;
 }
 
 .arcade-tab-title {
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-sans), sans-serif;
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   color: var(--ink);
-  line-height: 1.1;
+  line-height: 1;
 }
 
-.arcade-tab-meta {
+.arcade-tab-score {
   font-family: var(--font-mono), monospace;
   font-size: 0.68rem;
   font-weight: 800;
-  color: var(--ink-soft);
-  background: rgba(255, 255, 255, 0.72);
-  border: 1.5px solid rgba(15, 23, 42, 0.2);
-  border-radius: 999px;
-  padding: 2px 7px;
-  margin-top: 2px;
-}
-
-.arcade-tab.active .arcade-tab-meta {
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.9);
-  border-color: var(--ink);
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 999px;
+  padding: 1px 6px;
 }
 
 /* Tactile mobile D-pad for Pac-Man & Snake */

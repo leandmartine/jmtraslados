@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import RamblaRushGame from "../RamblaRushGame";
 import PacManGame from "./PacManGame";
 import FlappyGame from "./FlappyGame";
@@ -15,6 +14,14 @@ import {
   loadBestScore,
   saveSessionPlayerName,
 } from "./arcadeUtils";
+
+const COMPACT_LABELS: Record<GameId, string> = {
+  rambla: "Rambla Rush",
+  pacman: "Pac-Man",
+  flappy: "Flappy",
+  snake: "Viborita",
+  bricks: "Bloques",
+};
 
 export default function ArcadeHub() {
   const [activeGame, setActiveGame] = useState<GameId>("rambla");
@@ -62,29 +69,28 @@ export default function ArcadeHub() {
 
   return (
     <div>
-      {/* SELECTOR DE JUEGOS */}
+      {/* SELECTOR COMPACTO DE JUEGOS */}
       <div className="arcade-selector" role="tablist" aria-label="Elegí un juego">
         {GAMES_ORDER.map((id) => {
           const meta = GAMES_META[id];
           const isActive = activeGame === id;
           const best = bestScores[id];
           return (
-            <motion.button
+            <button
               key={id}
               type="button"
               role="tab"
               aria-selected={isActive}
               className={`arcade-tab ${isActive ? "active" : ""}`}
               style={isActive ? { background: meta.accent } : undefined}
-              whileTap={{ scale: 0.95 }}
               onClick={() => setActiveGame(id)}
             >
-              <span className="arcade-tab-emoji">{meta.emoji}</span>
-              <span className="arcade-tab-title">{meta.shortTitle}</span>
-              <span className="arcade-tab-meta">
-                {best > 0 ? `🏆 ${best}` : meta.tag}
+              <span className="arcade-tab-emoji" aria-hidden="true">
+                {meta.emoji}
               </span>
-            </motion.button>
+              <span className="arcade-tab-title">{COMPACT_LABELS[id]}</span>
+              {best > 0 && <span className="arcade-tab-score">{best}</span>}
+            </button>
           );
         })}
       </div>
