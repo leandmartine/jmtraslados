@@ -695,6 +695,7 @@ export default function BrickBreakerGame({
           ranking={lb.ranking}
           playerName={playerName}
           onChangePlayer={lb.handleChangePlayer}
+          isOnline={lb.isOnline}
         />
       )}
     </div>

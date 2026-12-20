@@ -72,6 +72,7 @@ export default function RamblaRushGame(props: Partial<ArcadeGameProps> = {}) {
 
   // Ranking & session player name
   const [ranking, setRanking] = useState<RankingEntry[]>(DEFAULT_RANKING);
+  const [isOnlineRanking, setIsOnlineRanking] = useState(false);
   const [localPlayerName, setLocalPlayerName] = useState<string>("");
   const playerName = controlledName ?? localPlayerName;
   const [nameInput, setNameInput] = useState<string>("");
@@ -132,6 +133,22 @@ export default function RamblaRushGame(props: Partial<ArcadeGameProps> = {}) {
     } catch {
       // ignore storage errors
     }
+
+    let cancelled = false;
+    fetch("/api/rankings?game=rambla", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { online?: boolean; entries?: RankingEntry[] } | null) => {
+        if (cancelled || !data || !Array.isArray(data.entries)) return;
+        setIsOnlineRanking(Boolean(data.online));
+        if (data.online && data.entries.length > 0) {
+          setRanking(data.entries);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
   }, [controlledName]);
 
   const saveScoreToRanking = useCallback((name: string, finalScore: number) => {
@@ -183,6 +200,20 @@ export default function RamblaRushGame(props: Partial<ArcadeGameProps> = {}) {
       }
       return topList;
     });
+
+    fetch("/api/rankings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ gameId: "rambla", name: cleanName, score: finalScore }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { online?: boolean; entries?: RankingEntry[]; pos?: number | null } | null) => {
+        if (!data || !data.online || !Array.isArray(data.entries)) return;
+        setIsOnlineRanking(true);
+        setRanking(data.entries);
+        if (typeof data.pos === "number") setLastSavedPos(data.pos);
+      })
+      .catch(() => {});
   }, []);
 
   const handleNameSubmit = (e: React.FormEvent) => {
@@ -802,11 +833,27 @@ export default function RamblaRushGame(props: Partial<ArcadeGameProps> = {}) {
               marginBottom: 14,
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <Trophy size={20} color="#f59e0b" />
               <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 800 }}>
                 RANKING DEL NAMMI 🏆
               </h3>
+              {isOnlineRanking && (
+                <span
+                  style={{
+                    fontSize: "0.68rem",
+                    fontFamily: "var(--font-mono)",
+                    fontWeight: 800,
+                    background: "#dcfce7",
+                    color: "#15803d",
+                    border: "1.5px solid var(--ink)",
+                    borderRadius: 999,
+                    padding: "2px 8px",
+                  }}
+                >
+                  🌐 ONLINE
+                </span>
+              )}
             </div>
 
             {playerName && (

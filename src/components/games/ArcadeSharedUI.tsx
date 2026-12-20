@@ -33,6 +33,7 @@ export function useArcadeLeaderboard(
 ) {
   const [bestScore, setBestScore] = useState(0);
   const [ranking, setRanking] = useState<RankingEntry[]>(GAMES_META[gameId].defaultRanking);
+  const [isOnline, setIsOnline] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [pendingScore, setPendingScore] = useState<number | null>(null);
   const [lastSavedPos, setLastSavedPos] = useState<number | null>(null);
@@ -46,15 +47,53 @@ export function useArcadeLeaderboard(
     const savedBest = loadBestScore(gameId);
     setBestScore(savedBest);
     setRanking(loadRanking(gameId));
+
+    let cancelled = false;
+    fetch(`/api/rankings?game=${gameId}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { online?: boolean; entries?: RankingEntry[] } | null) => {
+        if (cancelled || !data || !Array.isArray(data.entries)) return;
+        setIsOnline(Boolean(data.online));
+        if (data.online && data.entries.length > 0) {
+          setRanking(data.entries);
+        }
+      })
+      .catch(() => {
+        // Fallback to localStorage silently
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [gameId]);
 
   const saveScoreToRanking = useCallback(
     (name: string, finalScore: number) => {
+      // Optimistic local save
       setRanking((prev) => {
         const { list, pos } = upsertRanking(gameId, prev, name, finalScore);
         setLastSavedPos(pos);
         return list;
       });
+
+      // Sync to global Upstash Redis ranking
+      fetch("/api/rankings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gameId, name, score: finalScore }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: { online?: boolean; entries?: RankingEntry[]; pos?: number | null } | null) => {
+          if (!data || !data.online || !Array.isArray(data.entries)) return;
+          setIsOnline(true);
+          setRanking(data.entries);
+          if (typeof data.pos === "number") {
+            setLastSavedPos(data.pos);
+          }
+        })
+        .catch(() => {
+          // Keep optimistic local result
+        });
     },
     [gameId]
   );
@@ -96,6 +135,7 @@ export function useArcadeLeaderboard(
   return {
     bestScore,
     ranking,
+    isOnline,
     nameInput,
     setNameInput,
     pendingScore,
@@ -304,6 +344,7 @@ interface RankingCardProps {
   playerName: string;
   onChangePlayer: () => void;
   unit?: string;
+  isOnline?: boolean;
 }
 
 export function ArcadeRankingCard({
@@ -312,6 +353,7 @@ export function ArcadeRankingCard({
   playerName,
   onChangePlayer,
   unit = "pts",
+  isOnline = false,
 }: RankingCardProps) {
   const meta = GAMES_META[gameId];
   return (
@@ -326,11 +368,27 @@ export function ArcadeRankingCard({
           marginBottom: 14,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <Trophy size={20} color="#f59e0b" />
           <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.18rem", fontWeight: 800 }}>
             RANKING · {meta.title} 🏆
           </h3>
+          {isOnline && (
+            <span
+              style={{
+                fontSize: "0.68rem",
+                fontFamily: "var(--font-mono)",
+                fontWeight: 800,
+                background: "#dcfce7",
+                color: "#15803d",
+                border: "1.5px solid var(--ink)",
+                borderRadius: 999,
+                padding: "2px 8px",
+              }}
+            >
+              🌐 ONLINE
+            </span>
+          )}
         </div>
 
         {playerName && (
