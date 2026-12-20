@@ -1524,6 +1524,88 @@ button {
   font-size: 0.92rem;
 }
 
+.faq-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.22s ease;
+}
+
+.faq-collapse.open {
+  grid-template-rows: 1fr;
+}
+
+.faq-collapse-inner {
+  overflow: hidden;
+}
+
+/* ================= LOCAL SEO / GEO ROUTE PAGES ================= */
+.route-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+}
+
+.route-breadcrumb a:hover {
+  color: var(--cyan-deep);
+  text-decoration: underline;
+}
+
+.route-zones-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin-top: 12px;
+}
+
+.route-zone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #f0f9ff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.faq-details {
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--ink);
+  overflow: hidden;
+}
+
+.faq-details summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 16px;
+  font-weight: 800;
+  font-size: 0.96rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.faq-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-details[open] summary {
+  border-bottom: 1.5px dashed rgba(15, 23, 42, 0.14);
+}
+
 /* ================= MOBILE DOCK ================= */
 .mobile-dock {
   position: fixed;

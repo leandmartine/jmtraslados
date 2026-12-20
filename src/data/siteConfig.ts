@@ -117,6 +117,7 @@ export const SITE_CONFIG = {
   quickTrips: [
     {
       id: "aeropuerto",
+      slug: "traslados-aeropuerto-carrasco",
       emoji: "✈️",
       title: "Aeropuerto de Carrasco",
       subtitle: "Sigo tu vuelo en vivo · Te espero en arribos",
@@ -125,6 +126,7 @@ export const SITE_CONFIG = {
     },
     {
       id: "buquebus",
+      slug: "traslados-buquebus-puerto-montevideo",
       emoji: "⛴️",
       title: "Puerto / Buquebus",
       subtitle: "Puntualidad exacta con tu embarque",
@@ -133,6 +135,7 @@ export const SITE_CONFIG = {
     },
     {
       id: "punta",
+      slug: "traslados-punta-del-este",
       emoji: "🏖️",
       title: "Punta del Este / Este",
       subtitle: "Ida, vuelta o espera coordinada",
@@ -141,6 +144,7 @@ export const SITE_CONFIG = {
     },
     {
       id: "ejecutivo",
+      slug: "chofer-privado-montevideo",
       emoji: "💼",
       title: "Por Horas / Corporativo",
       subtitle: "Reuniones, eventos o agenda completa con factura electrónica",
@@ -151,20 +155,28 @@ export const SITE_CONFIG = {
 
   faqs: [
     {
-      q: "¿Cómo reservo un viaje privado directo con José?",
-      a: "Tocás WhatsApp, me pasás origen, destino, fecha y hora (texto, audio o pin de Maps) y te paso un estimado al toque para coordinar.",
+      q: "¿Cómo reservo un viaje privado directo con José en Montevideo o Uruguay?",
+      a: "Tocás WhatsApp, me pasás origen, destino, fecha y hora (texto, audio o pin de Maps) y te paso un estimado al toque para coordinar sin tarifa dinámica.",
     },
     {
-      q: "¿Qué medios de pago aceptás y emitís factura?",
-      a: "Acepto tarjeta de crédito en cuotas y débito con POS a bordo, transferencia bancaria y efectivo (pesos o dólares). Además cuento con facturación electrónica.",
+      q: "¿Qué medios de pago aceptás y emitís factura electrónica?",
+      a: "Acepto tarjeta de crédito en cuotas y débito con POS a bordo, transferencia bancaria local y efectivo (pesos uruguayos o dólares). Además soy empresa formal con DGI/BPS al día y emito facturación electrónica.",
     },
     {
-      q: "¿Qué pasa si mi vuelo se atrasa?",
-      a: "Me pasás el número de vuelo y lo voy siguiendo en tiempo real para esperarte justo cuando aterrizás.",
+      q: "¿Qué pasa si mi vuelo al Aeropuerto de Carrasco se atrasa?",
+      a: "Me pasás el número de vuelo y lo voy siguiendo en tiempo real para esperarte justo cuando aterrizás en el Aeropuerto Internacional de Carrasco (MVD).",
     },
     {
       q: "¿Hacés viajes fuera de Montevideo?",
-      a: "¡Sí! Aeropuerto, Ciudad de la Costa, Atlántida, Piriápolis, Punta del Este, Colonia y traslados especiales a todo el país.",
+      a: "¡Sí! Aeropuerto de Carrasco, Ciudad de la Costa, Atlántida, Piriápolis, Maldonado, Punta del Este, José Ignacio, Colonia del Sacramento y traslados especiales a todo Uruguay.",
+    },
+    {
+      q: "¿Trabajás con Uber y Cabify o también hacés traslados privados directos?",
+      a: "Trabajo activamente en Uber (4.98⭐ nivel Diamante · Electric / Comfort) y Cabify (4.99⭐ Conductor Preferido) con más de 6.400 viajes, y además podés reservar conmigo directamente por WhatsApp para traslados programados, aeropuerto, Buquebus, Punta del Este o agenda corporativa.",
+    },
+    {
+      q: "¿El vehículo está habilitado y asegurado para transporte de pasajeros en Uruguay?",
+      a: "Sí. El Dongfeng Nammi 330 EU (100% eléctrico con seguridad ADAS y 6 airbags) cuenta con registro habilitado ante la Intendencia de Montevideo (IMM), seguro total con responsabilidad civil y services oficiales al día.",
     },
   ],
 };

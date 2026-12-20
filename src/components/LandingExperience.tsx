@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowRight,
@@ -24,6 +25,7 @@ import NammiBurstRain from "./NammiBurstRain";
 import ArcadeHub from "./games/ArcadeHub";
 import AdminAlertWatcher from "./AdminAlertWatcher";
 import { SITE_CONFIG, buildWhatsAppUrl } from "@/data/siteConfig";
+import { LOCAL_ROUTE_PAGES } from "@/data/seoConfig";
 
 interface FloatingEmote {
   id: number;
@@ -264,10 +266,15 @@ export default function LandingExperience() {
                 </motion.div>
 
                 <h1 className="hero-title">
-                  BIENVENIDO A TU VIAJE <span className="highlight-pill">ELÉCTRICO ⚡</span>
+                  TRASLADOS EN URUGUAY · TU VIAJE{" "}
+                  <span className="highlight-pill">ELÉCTRICO ⚡</span>
                 </h1>
 
-                <p className="hero-subtitle">{SITE_CONFIG.hero.intro}</p>
+                <p className="hero-subtitle">
+                  {SITE_CONFIG.hero.intro} Chofer privado en{" "}
+                  <strong>Montevideo, Aeropuerto de Carrasco, Buquebus y Punta del Este</strong>{" "}
+                  con experiencia 4.98⭐ en Uber y 4.99⭐ en Cabify.
+                </p>
 
                 <div className="hero-actions">
                   <a
@@ -628,14 +635,10 @@ export default function LandingExperience() {
 
               <div className="trips-grid">
                 {SITE_CONFIG.quickTrips.map((trip) => (
-                  <motion.a
+                  <motion.div
                     key={trip.id}
-                    href={buildWhatsAppUrl(trip.msg)}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="trip-card"
                     whileHover={{ y: -3 }}
-                    whileTap={{ scale: 0.97 }}
                   >
                     <div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -663,18 +666,82 @@ export default function LandingExperience() {
                     </div>
                     <div
                       style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 10,
+                        marginTop: 6,
+                      }}
+                    >
+                      <a
+                        href={buildWhatsAppUrl(trip.msg)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          fontWeight: 800,
+                          color: "var(--cyan-deep)",
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        Cotizar por WhatsApp <ArrowRight size={16} />
+                      </a>
+                      <Link
+                        href={`/${trip.slug}`}
+                        style={{
+                          fontSize: "0.8rem",
+                          fontWeight: 800,
+                          color: "var(--ink)",
+                          textDecoration: "underline",
+                          textUnderlineOffset: "3px",
+                        }}
+                      >
+                        Ver info de la ruta
+                      </Link>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              {/* GUÍAS Y ZONAS DE COBERTURA EN URUGUAY (SEO + GEO) */}
+              <div className="pop-card" style={{ marginTop: 16, background: "#f8fafc" }}>
+                <div
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.74rem",
+                    fontWeight: 800,
+                    color: "var(--cyan-deep)",
+                    marginBottom: 8,
+                  }}
+                >
+                  🗺️ RUTAS Y SERVICIOS EN URUGUAY
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {LOCAL_ROUTE_PAGES.map((route) => (
+                    <Link
+                      key={route.slug}
+                      href={`/${route.slug}`}
+                      style={{
                         display: "inline-flex",
                         alignItems: "center",
                         gap: 6,
+                        padding: "7px 13px",
+                        borderRadius: 999,
+                        background: "#ffffff",
+                        border: "2px solid var(--ink)",
+                        boxShadow: "0 3px 0 var(--ink)",
+                        fontSize: "0.82rem",
                         fontWeight: 800,
-                        color: "var(--cyan-deep)",
-                        fontSize: "0.9rem",
                       }}
                     >
-                      Cotizar por WhatsApp <ArrowRight size={16} />
-                    </div>
-                  </motion.a>
-                ))}
+                      <span>{route.emoji}</span>
+                      <span>{route.shortLabel}</span>
+                    </Link>
+                  ))}
+                </div>
               </div>
 
               {/* MEDIOS DE PAGO Y FACTURACIÓN ELECTRÓNICA */}
@@ -880,6 +947,7 @@ export default function LandingExperience() {
                         className="faq-trigger"
                         onClick={() => setOpenFaq(isOpen ? null : idx)}
                         aria-expanded={isOpen}
+                        aria-controls={`faq-panel-${idx}`}
                       >
                         <span>{faq.q}</span>
                         <ChevronDown
@@ -891,19 +959,14 @@ export default function LandingExperience() {
                           }}
                         />
                       </button>
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.2 }}
-                            style={{ overflow: "hidden" }}
-                          >
-                            <div className="faq-body">{faq.a}</div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                      <div
+                        id={`faq-panel-${idx}`}
+                        className={`faq-collapse ${isOpen ? "open" : ""}`}
+                      >
+                        <div className="faq-collapse-inner">
+                          <div className="faq-body">{faq.a}</div>
+                        </div>
+                      </div>
                     </div>
                   );
                 })}
@@ -926,23 +989,52 @@ export default function LandingExperience() {
             className="container"
             style={{
               display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
+              flexDirection: "column",
+              gap: 16,
             }}
           >
-            <div>
-              <strong style={{ color: "var(--ink)" }}>⚡ {SITE_CONFIG.driver.fullName}</strong> ·{" "}
-              {SITE_CONFIG.brand} · {SITE_CONFIG.domain}
-            </div>
-            <button
-              type="button"
-              onClick={() => setLoaded(false)}
-              style={{ color: "var(--cyan-deep)", fontWeight: 800 }}
+            <nav
+              aria-label="Rutas de traslados en Uruguay"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "8px 16px",
+                fontSize: "0.82rem",
+                fontWeight: 700,
+              }}
             >
-              🔄 Repetir intro del Nammi
-            </button>
+              {LOCAL_ROUTE_PAGES.map((route) => (
+                <Link
+                  key={route.slug}
+                  href={`/${route.slug}`}
+                  style={{ color: "var(--ink-soft)", textDecoration: "underline", textUnderlineOffset: "3px" }}
+                >
+                  {route.emoji} {route.shortLabel}
+                </Link>
+              ))}
+            </nav>
+
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <div>
+                <strong style={{ color: "var(--ink)" }}>⚡ {SITE_CONFIG.driver.fullName}</strong> ·{" "}
+                {SITE_CONFIG.brand} · {SITE_CONFIG.city} · {SITE_CONFIG.domain}
+              </div>
+              <button
+                type="button"
+                onClick={() => setLoaded(false)}
+                style={{ color: "var(--cyan-deep)", fontWeight: 800 }}
+              >
+                🔄 Repetir intro del Nammi
+              </button>
+            </div>
           </div>
         </footer>
 

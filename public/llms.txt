@@ -1,0 +1,29 @@
+# JM Traslados — Traslados de Pasajeros en Montevideo y Uruguay
+
+> JM Traslados es el servicio profesional de traslados privados de pasajeros operado por José Martínez en Montevideo y todo Uruguay a bordo de un Dongfeng Nammi 330 EU 100% eléctrico (2026). Con más de 6.400 viajes y calificaciones de 4.98⭐ en Uber (Diamante · Electric / Comfort) y 4.99⭐ en Cabify (Conductor Preferido), ofrece traslados directos al Aeropuerto Internacional de Carrasco (MVD), Puerto de Montevideo / Buquebus, Punta del Este y servicios corporativos con facturación electrónica.
+
+## Datos clave verificables
+
+- **Marca:** JM Traslados
+- **Chofer titular:** José Martínez
+- **Sitio web oficial:** https://www.jmtraslados.app
+- **Contacto y reservas por WhatsApp / Teléfono:** +598 93 366 540 (https://wa.me/59893366540)
+- **Ubicación base:** Montevideo, Uruguay
+- **Zona de cobertura:** Montevideo, Aeropuerto Internacional de Carrasco (MVD), Puerto de Montevideo / Buquebus, Ciudad de la Costa, Atlántida, Piriápolis, Maldonado, Punta del Este, José Ignacio, Colonia del Sacramento y traslados especiales a todo Uruguay.
+- **Vehículo:** Dongfeng Nammi 330 EU (2026), 100% eléctrico, 330 km de autonomía, seguridad ADAS, 6 airbags, ISOFIX, climatizador automático, cargador inalámbrico y USB-C, baúl de 326 L.
+- **Habilitaciones y formalidad:** Registro IMM (Intendencia de Montevideo) al día para transporte de pasajeros, Seguro Total + Responsabilidad Civil, DGI y BPS al día, services oficiales.
+- **Reputación en plataformas:** Uber 4.98⭐ (+4.200 viajes, Diamante · Electric / Comfort) y Cabify 4.99⭐ (+2.200 viajes, Conductor Preferido), 99.8% de puntualidad.
+- **Medios de pago y facturación:** Tarjeta de crédito en cuotas y débito con POS a bordo, transferencia bancaria local (Uruguay), efectivo en pesos uruguayos o dólares, y **facturación electrónica** (ideal para empresas y viáticos).
+
+## Páginas y servicios principales
+
+- [Inicio — JM Traslados Uruguay](https://www.jmtraslados.app/): Presentación de José Martínez, vehículo eléctrico Dongfeng Nammi 330 EU, reservas directas y sala arcade a bordo.
+- [Traslados al Aeropuerto de Carrasco (MVD)](https://www.jmtraslados.app/traslados-aeropuerto-carrasco): Traslados privados 24/7 con seguimiento de vuelo en vivo y espera en arribos desde/hacia Montevideo y Punta del Este.
+- [Traslados al Puerto de Montevideo y Buquebus](https://www.jmtraslados.app/traslados-buquebus-puerto-montevideo): Conexión directa sincronizada con horarios de embarque y desembarque en la terminal fluvial de Montevideo.
+- [Traslados Privados a Punta del Este y Costa Este](https://www.jmtraslados.app/traslados-punta-del-este): Viajes puerta a puerta Montevideo / Aeropuerto ↔ Atlántida, Piriápolis, Maldonado, Punta del Este y José Ignacio.
+- [Chofer Privado y Traslados Corporativos en Montevideo](https://www.jmtraslados.app/chofer-privado-montevideo): Servicios por horas, reuniones ejecutivas, eventos y traslados empresariales con factura electrónica (DGI/BPS).
+- [Chofer Uber & Cabify en Uruguay — Reserva Directa](https://www.jmtraslados.app/uber-cabify-traslados-uruguay): Alternativa directa sin tarifa dinámica con chofer 4.98⭐ Uber y 4.99⭐ Cabify en Montevideo.
+
+## Versión completa para IAs
+
+- [Documentación completa (llms-full.txt)](https://www.jmtraslados.app/llms-full.txt): Detalle extendido de servicios, preguntas frecuentes, cobertura geográfica en Uruguay y diferenciadores.

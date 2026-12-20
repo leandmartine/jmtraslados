@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { CORE_SEO_KEYWORDS, GEO_META, SITE_URL } from "@/data/seoConfig";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -20,19 +21,67 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
 });
 
+const DEFAULT_TITLE =
+  "JM Traslados ⚡ | Traslados de Pasajeros en Uruguay · Chofer Privado, Uber & Cabify";
+const DEFAULT_DESCRIPTION =
+  "Traslados privados de pasajeros en Montevideo y todo Uruguay en Dongfeng Nammi 330 EU 100% eléctrico. Aeropuerto de Carrasco (MVD), Buquebus, Punta del Este y corporativos. Chofer 4.98⭐ en Uber y 4.99⭐ en Cabify, POS a bordo y factura electrónica.";
+
 export const metadata: Metadata = {
-  title: "JM Traslados ⚡ | Dongfeng Nammi 330 EU · Uber, Cabify & Privados",
-  description:
-    "Viajá en Dongfeng Nammi 330 EU 100% eléctrico por Montevideo, Aeropuerto de Carrasco, Buquebus y Punta del Este. Calificación 4.98⭐, minijuego a bordo y reserva directa por WhatsApp.",
-  metadataBase: new URL("https://jmtraslados.app"),
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: DEFAULT_TITLE,
+    template: "%s | JM Traslados Uruguay",
+  },
+  description: DEFAULT_DESCRIPTION,
+  applicationName: "JM Traslados",
+  keywords: CORE_SEO_KEYWORDS,
+  authors: [{ name: "José Martínez", url: SITE_URL }],
+  creator: "José Martínez — JM Traslados",
+  publisher: "JM Traslados Uruguay",
+  category: "Transporte y Traslados de Pasajeros",
+  alternates: {
+    canonical: "/",
+    languages: {
+      "es-UY": "/",
+      "es": "/",
+    },
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
-    title: "JM Traslados ⚡ | Tu Dongfeng Nammi Eléctrico en Montevideo",
-    description:
-      "Dongfeng Nammi 330 EU 100% eléctrico, ADAS, cargador inalámbrico, calificación 4.98⭐ y minijuego a bordo.",
-    url: "https://jmtraslados.app",
-    siteName: "JM Traslados",
-    locale: "es_UY",
+    title: "JM Traslados ⚡ | Traslados Privados en Montevideo, Carrasco & Punta del Este",
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "JM Traslados Uruguay",
+    locale: GEO_META.locale,
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "JM Traslados ⚡ | Traslados Eléctricos en Uruguay · 4.98⭐ Uber & Cabify",
+    description:
+      "Chofer privado en Montevideo, Aeropuerto de Carrasco, Buquebus y Punta del Este en Dongfeng Nammi 330 EU 100% eléctrico. POS y factura electrónica.",
+  },
+  formatDetection: {
+    telephone: true,
+    address: false,
+    email: false,
+  },
+  other: {
+    "geo.region": GEO_META.regionCode,
+    "geo.placename": `${GEO_META.city}, ${GEO_META.countryName}`,
+    "geo.position": GEO_META.position,
+    ICBM: GEO_META.icbm,
+    "content-language": GEO_META.language,
   },
 };
 
@@ -40,7 +89,6 @@ export const viewport: Viewport = {
   themeColor: "#f5f8ff",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export default function RootLayout({
