@@ -52,6 +52,22 @@ interface MonitorData {
     lastError: string | null;
     updatedAt: string;
   };
+  siteStats?: {
+    online: boolean;
+    visits: number;
+    hype: number;
+    turbo: number;
+    gamesTotal: number;
+    gamesById: {
+      rambla: number;
+      pacman: number;
+      flappy: number;
+      snake: number;
+      bricks: number;
+    };
+    mpRoomsCreated: number;
+    mpMatchesStarted: number;
+  };
   notifications: {
     emailConfigured: boolean;
     webhookConfigured: boolean;
@@ -379,6 +395,63 @@ export default function AdminMonitorPage() {
           </div>
         </div>
       </div>
+
+      {/* ESTADÍSTICAS EN VIVO DE LA APP */}
+      {data?.siteStats && (
+        <div className="pop-card" style={{ marginBottom: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
+            <strong style={{ fontFamily: "var(--font-display)", fontSize: "1.12rem" }}>
+              📊 ESTADÍSTICAS EN VIVO DE LA APP
+            </strong>
+            <span className="hud-pill" style={{ background: "#e0f2fe" }}>
+              {data.siteStats.online ? "🌐 Sincronizado en Upstash" : "Sin conexión"}
+            </span>
+          </div>
+
+          <div className="tele-grid" style={{ marginTop: 0 }}>
+            <div className="tele-box" style={{ background: "#f8fafc" }}>
+              <div style={{ fontSize: "0.7rem", fontFamily: "var(--font-mono)", color: "var(--ink-muted)" }}>
+                VISITAS
+              </div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", fontWeight: 800 }}>
+                {data.siteStats.visits.toLocaleString("es-UY")}
+              </div>
+              <div style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>Sesiones</div>
+            </div>
+            <div className="tele-box" style={{ background: "#fef2f2" }}>
+              <div style={{ fontSize: "0.7rem", fontFamily: "var(--font-mono)", color: "var(--ink-muted)" }}>
+                BUENA ONDA 🔥
+              </div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", fontWeight: 800 }}>
+                {data.siteStats.hype.toLocaleString("es-UY")}
+              </div>
+              <div style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>Aplausos globales</div>
+            </div>
+            <div className="tele-box" style={{ background: "#ecfccb" }}>
+              <div style={{ fontSize: "0.7rem", fontFamily: "var(--font-mono)", color: "var(--ink-muted)" }}>
+                PARTIDAS SOLO 🎮
+              </div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", fontWeight: 800 }}>
+                {data.siteStats.gamesTotal.toLocaleString("es-UY")}
+              </div>
+              <div style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>
+                🚗{data.siteStats.gamesById.rambla} · 🟡{data.siteStats.gamesById.pacman} · 🐦{data.siteStats.gamesById.flappy} · 🐍{data.siteStats.gamesById.snake} · 🧱{data.siteStats.gamesById.bricks}
+              </div>
+            </div>
+            <div className="tele-box" style={{ background: "#fefce8" }}>
+              <div style={{ fontSize: "0.7rem", fontFamily: "var(--font-mono)", color: "var(--ink-muted)" }}>
+                MULTIJUGADOR 👥
+              </div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", fontWeight: 800 }}>
+                {data.siteStats.mpMatchesStarted.toLocaleString("es-UY")}
+              </div>
+              <div style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>
+                {data.siteStats.mpRoomsCreated} salas · ⚡ {data.siteStats.turbo} turbos
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* FEED DE ALERTAS */}
       <div className="pop-card">

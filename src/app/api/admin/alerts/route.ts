@@ -10,6 +10,7 @@ import {
   updateAiCreditStatus,
 } from "@/lib/adminAlerts";
 import { readRedisUsageSnapshot } from "@/lib/redis";
+import { readSiteStats } from "@/lib/siteStats";
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +20,11 @@ export async function GET() {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  const [redis, alerts, aiStatus] = await Promise.all([
+  const [redis, alerts, aiStatus, siteStats] = await Promise.all([
     readRedisUsageSnapshot(),
     getAdminAlerts(),
     getAiCreditStatus(),
+    readSiteStats(),
   ]);
 
   // If Upstash is offline or misconfigured, record a deduplicated critical alert
@@ -45,6 +47,7 @@ export async function GET() {
     adminEmail: ALLOWED_ADMIN_EMAIL,
     redis,
     aiStatus,
+    siteStats,
     unreadCount,
     alerts: freshAlerts,
     notifications: {

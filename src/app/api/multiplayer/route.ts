@@ -8,6 +8,7 @@ import {
 } from "@/lib/multiplayerData";
 import { checkUpstashLimitAndAlert, detectAndReportError } from "@/lib/adminAlerts";
 import { getRedis, isEconomyMode, trackRedisOps } from "@/lib/redis";
+import { incrementSiteStat } from "@/lib/siteStats";
 
 export const dynamic = "force-dynamic";
 
@@ -269,6 +270,7 @@ export async function POST(req: NextRequest) {
       };
 
       await redis.set(roomKey(code), room, { ex: ROOM_TTL_SECONDS });
+      void incrementSiteStat("mp_rooms", 1);
       void trackRedisOps(2, checkUpstashLimitAndAlert);
       return NextResponse.json({ room: sanitizeRoomForClient(room), playerId });
     }
@@ -389,6 +391,7 @@ export async function POST(req: NextRequest) {
       room.phase = "playing";
       room.updatedAt = now;
       await redis.set(roomKey(code), room, { ex: ROOM_TTL_SECONDS });
+      void incrementSiteStat("mp_matches", 1);
       void trackRedisOps(1, checkUpstashLimitAndAlert);
       return NextResponse.json({ room: sanitizeRoomForClient(room) });
     }

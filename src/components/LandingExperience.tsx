@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowRight,
@@ -54,6 +54,36 @@ export default function LandingExperience() {
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 24 });
+
+  // Cargar estadísticas globales en vivo (Buena Onda, Turbo) y registrar 1 visita por sesión
+  useEffect(() => {
+    let active = true;
+    fetch("/api/stats", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { online?: boolean; hype?: number; turbo?: number } | null) => {
+        if (!active || !data?.online) return;
+        if (typeof data.hype === "number") setHypeCount(data.hype);
+        if (typeof data.turbo === "number" && data.turbo > 0) setTurboCount(data.turbo);
+      })
+      .catch(() => {});
+
+    try {
+      if (!sessionStorage.getItem("jm_visit_counted")) {
+        sessionStorage.setItem("jm_visit_counted", "1");
+        fetch("/api/stats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: "visit" }),
+        }).catch(() => {});
+      }
+    } catch {
+      // ignore
+    }
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleLoaderDone = useCallback(() => {
     setLoaded(true);
@@ -129,6 +159,16 @@ export default function LandingExperience() {
     setTurboFlash(true);
     setTurboCount((c) => c + 1);
     playElectricFlashSound();
+    fetch("/api/stats", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "turbo" }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { value?: number | null } | null) => {
+        if (d && typeof d.value === "number") setTurboCount(d.value);
+      })
+      .catch(() => {});
     if (typeof navigator !== "undefined" && "vibrate" in navigator) {
       try {
         navigator.vibrate([25, 30, 40]);
@@ -141,6 +181,16 @@ export default function LandingExperience() {
 
   const triggerHype = () => {
     setHypeCount((c) => c + 1);
+    fetch("/api/stats", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "hype" }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { hype?: number | null } | null) => {
+        if (d && typeof d.hype === "number") setHypeCount(d.hype);
+      })
+      .catch(() => {});
     const burst: FloatingEmote[] = Array.from({ length: 7 }, (_, idx) => ({
       id: Date.now() + idx + Math.random(),
       emoji: HYPE_EMOJIS[Math.floor(Math.random() * HYPE_EMOJIS.length)],

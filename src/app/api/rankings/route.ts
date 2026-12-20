@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { GAMES_META, GameId, RankingEntry } from "@/components/games/arcadeUtils";
 import { checkUpstashLimitAndAlert, detectAndReportError } from "@/lib/adminAlerts";
 import { getRedis, isEconomyMode, trackRedisOps } from "@/lib/redis";
+import { STATS_HASH_KEY } from "@/lib/siteStats";
 
 export const dynamic = "force-dynamic";
 
@@ -141,8 +142,9 @@ export async function POST(req: NextRequest) {
     const pipe = redis.pipeline();
     pipe.zadd(scoresKey(gameId), { score: bestScore, member: normalized });
     pipe.hset(namesKey(gameId), { [normalized]: cleanName });
+    pipe.hincrby(STATS_HASH_KEY, `games_${gameId}`, 1);
     await pipe.exec();
-    void trackRedisOps(3, checkUpstashLimitAndAlert);
+    void trackRedisOps(4, checkUpstashLimitAndAlert);
 
     const { entries, online } = await fetchTopRanking(gameId);
     const posIdx = entries.findIndex((e) => e.name.toLowerCase() === normalized);
