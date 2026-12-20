@@ -567,7 +567,12 @@ export function buildHomeJsonLd() {
           "Servicio profesional de traslados privados de pasajeros en Montevideo y todo Uruguay en Dongfeng Nammi 330 EU 100% eléctrico. Aeropuerto Internacional de Carrasco (MVD), Puerto / Buquebus, Punta del Este, traslados corporativos por horas con facturación electrónica y experiencia 4.98⭐ en Uber y 4.99⭐ en Cabify.",
         url: SITE_URL,
         image: `${SITE_URL}${SITE_CONFIG.car.images.exterior}`,
-        logo: `${SITE_URL}/icon.svg`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/icon-512x512.png`,
+          width: 512,
+          height: 512,
+        },
         telephone: `+${SITE_CONFIG.whatsappRaw}`,
         priceRange: "$$",
         currenciesAccepted: "UYU, USD",
