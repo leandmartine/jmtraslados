@@ -16,6 +16,7 @@ import {
   Dir4,
   useArcadeLeaderboard,
 } from "./ArcadeSharedUI";
+import { drawTopDownNammi } from "./nammiCanvasArt";
 
 const CANVAS_W = 400;
 const CANVAS_H = 500;
@@ -953,7 +954,7 @@ export default function PacManGame({
         ctx.fillText(s.fruit.emoji, fx, fy + 1);
       }
 
-      // Draw Pac-Man
+      // Draw Top-Down Animated Dongfeng Nammi 330 EU
       const px = OFFSET_X + s.pacX * TILE + TILE / 2;
       const py = OFFSET_Y + s.pacY * TILE + TILE / 2;
       const angleBase =
@@ -964,21 +965,8 @@ export default function PacManGame({
             : s.pacDir === "left"
               ? Math.PI
               : -Math.PI / 2;
-      const mouth = s.running ? 0.14 + Math.abs(Math.sin(s.mouthPhase)) * 0.52 : 0.35;
-
-      ctx.fillStyle = "#ffd60a";
-      ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.arc(px, py, 9.2, angleBase + mouth, angleBase + Math.PI * 2 - mouth);
-      ctx.closePath();
-      ctx.fill();
-
-      // Cute Pac-Man eye
-      const eyeOffsetAngle = angleBase - Math.PI / 2.6;
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(px + Math.cos(eyeOffsetAngle) * 4.2, py + Math.sin(eyeOffsetAngle) * 4.2, 1.5, 0, Math.PI * 2);
-      ctx.fill();
+      const powerActive = now < s.frightUntil;
+      drawTopDownNammi(ctx, px, py, angleBase, s.mouthPhase, powerActive, s.running);
 
       // Draw Ghosts
       const frightRemaining = s.frightUntil - now;
@@ -1164,12 +1152,31 @@ export default function PacManGame({
 
           {gameState === "idle" && (
             <div className="game-overlay">
-              <div style={{ fontSize: "2.6rem" }}>🟡👻⚡</div>
+              <div className="nammi-badge-float" aria-hidden="true">
+                <svg width="96" height="48" viewBox="0 0 96 48" fill="none">
+                  {/* Electric beam in front of Nammi */}
+                  <path d="M82 25 L95 14 L95 36 Z" fill="rgba(0, 194, 255, 0.35)" />
+                  <path
+                    d="M14 33 C14 21, 26 9, 44 9 L62 9 C73 9, 81 18, 82 28 L84 33 C84 37, 81 38, 77 38 L18 38 C15 38, 14 36, 14 33 Z"
+                    fill="#ffffff"
+                    stroke="#0f172a"
+                    strokeWidth="3"
+                  />
+                  <path
+                    d="M29 22 C32 14, 41 13, 56 13 L65 13 C70 13, 74 17, 76 22 Z"
+                    fill="#0f172a"
+                  />
+                  <line x1="32" y1="32" x2="64" y2="32" stroke="#d89b82" strokeWidth="3.2" strokeLinecap="round" />
+                  <line x1="77" y1="26" x2="84" y2="26" stroke="#00c2ff" strokeWidth="3.6" strokeLinecap="round" />
+                  <circle cx="29" cy="38" r="7" fill="#0f172a" stroke="#ffffff" strokeWidth="2.2" />
+                  <circle cx="68" cy="38" r="7" fill="#0f172a" stroke="#ffffff" strokeWidth="2.2" />
+                </svg>
+              </div>
               <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.6rem", fontWeight: 800 }}>
-                NAMMI PAC-MAN
+                NAMMI PAC-MAN ⚡
               </h3>
               <p style={{ color: "var(--ink-soft)", fontSize: "0.9rem", maxWidth: 280 }}>
-                Comé todos los puntos para pasar de nivel (¡3 laberintos distintos!), agarrá los{" "}
+                Manejá el <strong>Dongfeng Nammi</strong> por 3 laberintos, agarrá los{" "}
                 <strong>orbes grandes</strong> para cazar fantasmas y atrapá bonus 🍒🧉.
               </p>
               <button type="button" className="btn-primary" onClick={startGame}>

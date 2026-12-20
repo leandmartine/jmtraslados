@@ -866,6 +866,27 @@ button {
   font-size: 1.05rem;
 }
 
+.nammi-badge-float {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #e0f2fe 0%, #ecfccb 100%);
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+  animation: nammiFloatBob 1.8s ease-in-out infinite;
+}
+
+@keyframes nammiFloatBob {
+  0%, 100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.5deg);
+  }
+}
+
 .game-stage-wrap {
   position: relative;
   width: 100%;

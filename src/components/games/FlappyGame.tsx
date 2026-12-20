@@ -14,6 +14,7 @@ import {
   ArcadeToolbar,
   useArcadeLeaderboard,
 } from "./ArcadeSharedUI";
+import { drawFlyingNammi } from "./nammiCanvasArt";
 
 const CANVAS_W = 400;
 const CANVAS_H = 500;
@@ -391,58 +392,11 @@ export default function FlappyGame({
       ctx.fillStyle = "#334155";
       ctx.fillRect(0, GROUND_Y + 20, CANVAS_W, CANVAS_H - GROUND_Y - 20);
 
-      // Draw Bird (Flappy Turbo)
-      ctx.save();
-      ctx.translate(BIRD_X, s.birdY);
-      const tilt = s.running ? Math.max(-0.48, Math.min(1.1, s.birdVy * 0.09)) : 0;
-      ctx.rotate(tilt);
-
-      // Body
-      ctx.fillStyle = "#ffb800";
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 19, 15, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Belly highlight
-      ctx.fillStyle = "#fef08a";
-      ctx.beginPath();
-      ctx.ellipse(2, 5, 11, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Flapping Wing (cyan/volt)
-      const wingY = s.wingPhase > 0.35 ? -6 : 3;
-      ctx.fillStyle = "#00c2ff";
-      ctx.beginPath();
-      ctx.ellipse(-6, wingY, 10, 6.5, s.wingPhase > 0.35 ? -0.45 : 0.25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Big cartoon eye
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(7, -4, 6.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(9, -4, 2.7, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Beak
-      ctx.fillStyle = "#ff5c39";
-      ctx.beginPath();
-      ctx.moveTo(15, -1);
-      ctx.lineTo(26, 3);
-      ctx.lineTo(15, 7);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.restore();
+      // Draw Flying Dongfeng Nammi 330 EU
+      const tilt = s.running ? Math.max(-0.42, Math.min(0.95, s.birdVy * 0.085)) : Math.sin(now * 0.005) * 0.08;
+      const wheelAngle = (now * 0.014) % (Math.PI * 2);
+      const idleWing = !s.running && gameState === "idle" ? (Math.sin(now * 0.012) > 0 ? 0.6 : 0.1) : s.wingPhase;
+      drawFlyingNammi(ctx, BIRD_X, s.birdY, tilt, idleWing, wheelAngle);
 
       // Particles
       const aliveP: Particle[] = [];
@@ -541,13 +495,36 @@ export default function FlappyGame({
 
           {gameState === "idle" && (
             <div className="game-overlay">
-              <div style={{ fontSize: "2.6rem" }}>🐦⚡🌊</div>
+              <div className="nammi-badge-float" aria-hidden="true">
+                <svg width="96" height="54" viewBox="0 0 96 54" fill="none">
+                  <path
+                    d="M36 22 Q20 4 8 15 Q20 26 36 27 Z"
+                    fill="#c4ff00"
+                    stroke="#0f172a"
+                    strokeWidth="2.6"
+                  />
+                  <path
+                    d="M16 36 C16 24, 28 11, 46 11 L64 11 C75 11, 83 20, 84 30 L86 36 C86 40, 83 41, 79 41 L20 41 C17 41, 16 39, 16 36 Z"
+                    fill="#ffffff"
+                    stroke="#0f172a"
+                    strokeWidth="3"
+                  />
+                  <path
+                    d="M31 25 C34 17, 43 15, 58 15 L67 15 C72 15, 76 19, 78 25 Z"
+                    fill="#0f172a"
+                  />
+                  <line x1="34" y1="35" x2="66" y2="35" stroke="#d89b82" strokeWidth="3.2" strokeLinecap="round" />
+                  <line x1="79" y1="29" x2="86" y2="29" stroke="#00c2ff" strokeWidth="3.6" strokeLinecap="round" />
+                  <circle cx="31" cy="41" r="7.5" fill="#0f172a" stroke="#ffffff" strokeWidth="2.2" />
+                  <circle cx="70" cy="41" r="7.5" fill="#0f172a" stroke="#ffffff" strokeWidth="2.2" />
+                </svg>
+              </div>
               <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.6rem", fontWeight: 800 }}>
-                FLAPPY NAMMI
+                FLAPPY NAMMI ⚡
               </h3>
               <p style={{ color: "var(--ink-soft)", fontSize: "0.9rem", maxWidth: 280 }}>
-                <strong>1 solo toque:</strong> tocá la pantalla (o espacio) para volar entre las
-                columnas eléctricas de la Rambla. ¡Agarrá ⚡ para +2 bonus!
+                <strong>1 solo toque:</strong> hacé volar al <strong>Dongfeng Nammi</strong> entre
+                las columnas eléctricas de la Rambla. ¡Agarrá ⚡ para +2 bonus!
               </p>
               <button type="button" className="btn-primary" onClick={startGame}>
                 <Zap size={18} /> DESPEGAR YA
