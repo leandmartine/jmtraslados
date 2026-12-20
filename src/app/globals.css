@@ -729,6 +729,141 @@ button {
   justify-content: center;
   background: #e0f2fe;
   padding: 12px;
+  overflow-y: auto;
+}
+
+.game-shell.fullscreen .game-stage-wrap {
+  max-height: 66dvh;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 4 / 5;
+}
+
+.game-shell.fullscreen .game-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* ================= ARCADE SELECTOR & D-PAD ================= */
+.arcade-selector {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 639px) {
+  .arcade-selector > .arcade-tab:last-child:nth-child(odd) {
+    grid-column: span 2;
+    flex-direction: row;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+}
+
+@media (min-width: 640px) {
+  .arcade-selector {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.arcade-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 11px 8px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  text-align: center;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+}
+
+.arcade-tab:hover {
+  transform: translateY(-2px);
+}
+
+.arcade-tab.active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.arcade-tab-emoji {
+  font-size: 1.55rem;
+  line-height: 1.1;
+}
+
+.arcade-tab-title {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.arcade-tab-meta {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(15, 23, 42, 0.2);
+  border-radius: 999px;
+  padding: 2px 7px;
+  margin-top: 2px;
+}
+
+.arcade-tab.active .arcade-tab-meta {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--ink);
+}
+
+/* Tactile mobile D-pad for Pac-Man & Snake */
+.arcade-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(3, 46px);
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  margin: 12px auto 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.dpad-btn {
+  width: 56px;
+  height: 46px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+}
+
+.dpad-btn:active,
+.dpad-btn.active {
+  background: var(--volt);
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.dpad-center {
+  width: 56px;
+  height: 46px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  border: 2px dashed rgba(15, 23, 42, 0.25);
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
 }
 
 .game-stage-wrap {

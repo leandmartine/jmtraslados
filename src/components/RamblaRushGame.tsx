@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, RotateCcw, Trophy, User, Volume2, VolumeX, Zap } from "lucide-react";
 import { buildWhatsAppUrl } from "@/data/siteConfig";
+import type { ArcadeGameProps } from "./games/arcadeUtils";
 
 type ItemKind = "bolt" | "mate" | "star" | "cone" | "car";
 
@@ -50,27 +51,42 @@ function getRankTitle(pts: number) {
   return "🚗 Recién Subido";
 }
 
-export default function RamblaRushGame() {
+export default function RamblaRushGame(props: Partial<ArcadeGameProps> = {}) {
+  const {
+    soundOn: controlledSound,
+    onToggleSound,
+    playerName: controlledName,
+    onPlayerNameChange,
+    onBestScoreChange,
+  } = props;
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [gameState, setGameState] = useState<"idle" | "playing" | "gameover">("idle");
   const [score, setScore] = useState(0);
   const [bestScore, setBestScore] = useState(0);
   const [combo, setCombo] = useState(1);
-  const [soundOn, setSoundOn] = useState(true);
+  const [localSoundOn, setLocalSoundOn] = useState(true);
+  const soundOn = controlledSound ?? localSoundOn;
   const [fullscreen, setFullscreen] = useState(false);
   const [flashSide, setFlashSide] = useState<"left" | "right" | null>(null);
 
   // Ranking & session player name
   const [ranking, setRanking] = useState<RankingEntry[]>(DEFAULT_RANKING);
-  const [playerName, setPlayerName] = useState<string>("");
+  const [localPlayerName, setLocalPlayerName] = useState<string>("");
+  const playerName = controlledName ?? localPlayerName;
   const [nameInput, setNameInput] = useState<string>("");
   const [pendingScore, setPendingScore] = useState<number | null>(null);
   const [lastSavedPos, setLastSavedPos] = useState<number | null>(null);
 
-  const playerNameRef = useRef<string>("");
+  const playerNameRef = useRef<string>(playerName);
   useEffect(() => {
     playerNameRef.current = playerName;
   }, [playerName]);
+
+  const onBestScoreChangeRef = useRef(onBestScoreChange);
+  useEffect(() => {
+    onBestScoreChangeRef.current = onBestScoreChange;
+  }, [onBestScoreChange]);
 
   const stateRef = useRef({
     running: false,
@@ -109,14 +125,14 @@ export default function RamblaRushGame() {
       }
 
       const sessionName = sessionStorage.getItem(SESSION_NAME_KEY);
-      if (sessionName) {
-        setPlayerName(sessionName);
+      if (sessionName && controlledName === undefined) {
+        setLocalPlayerName(sessionName);
         playerNameRef.current = sessionName;
       }
     } catch {
       // ignore storage errors
     }
-  }, []);
+  }, [controlledName]);
 
   const saveScoreToRanking = useCallback((name: string, finalScore: number) => {
     const cleanName = name.trim().slice(0, 22);
@@ -173,7 +189,8 @@ export default function RamblaRushGame() {
     e.preventDefault();
     const clean = nameInput.trim();
     if (!clean || pendingScore === null) return;
-    setPlayerName(clean);
+    setLocalPlayerName(clean);
+    onPlayerNameChange?.(clean);
     playerNameRef.current = clean;
     try {
       sessionStorage.setItem(SESSION_NAME_KEY, clean);
@@ -185,7 +202,8 @@ export default function RamblaRushGame() {
   };
 
   const handleChangePlayer = () => {
-    setPlayerName("");
+    setLocalPlayerName("");
+    onPlayerNameChange?.("");
     playerNameRef.current = "";
     setNameInput("");
     try {
@@ -434,6 +452,7 @@ export default function RamblaRushGame() {
                   } catch {
                     // ignore
                   }
+                  onBestScoreChangeRef.current?.("rambla", nextBest);
                   return nextBest;
                 });
 
@@ -565,7 +584,7 @@ export default function RamblaRushGame() {
           <div style={{ display: "flex", gap: 8 }}>
             <button
               type="button"
-              onClick={() => setSoundOn((v) => !v)}
+              onClick={() => (onToggleSound ? onToggleSound() : setLocalSoundOn((v) => !v))}
               className="hud-pill"
               aria-label="Sonido"
             >

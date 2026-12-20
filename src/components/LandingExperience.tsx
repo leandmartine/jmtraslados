@@ -21,7 +21,7 @@ import AmbientMotionCanvas from "./AmbientMotionCanvas";
 import CarViewer360 from "./CarViewer360";
 import IgnitionLoader from "./IgnitionLoader";
 import NammiBurstRain from "./NammiBurstRain";
-import RamblaRushGame from "./RamblaRushGame";
+import ArcadeHub from "./games/ArcadeHub";
 import { SITE_CONFIG, buildWhatsAppUrl } from "@/data/siteConfig";
 
 interface FloatingEmote {
@@ -37,7 +37,7 @@ const TICKER_ITEMS = [
   "🧾 FACTURACIÓN ELECTRÓNICA DISPONIBLE",
   "⭐ 4.98 UBER · 4.99 CABIFY",
   "✈️ AEROPUERTO DE CARRASCO 24/7",
-  "🎮 MINIJUEGO A BORDO",
+  "🕹️ 5 JUEGOS ARCADE A BORDO",
 ];
 
 const HYPE_EMOJIS = ["🔥", "⚡", "⭐", "🚀", "🧉", "🎉", "👏"];
@@ -795,18 +795,18 @@ export default function LandingExperience() {
             </div>
           </section>
 
-          {/* 5. MINIJUEGO */}
+          {/* 5. SALA ARCADE A BORDO */}
           <section id="juego" className="section">
             <div className="container">
               <div className="section-header">
-                <span className="section-kicker">🎮 PASÁ EL RATO EN EL VIAJE</span>
-                <h2 className="section-title">RAMBLA RUSH · DONGFENG NAMMI</h2>
+                <span className="section-kicker">🕹️ SALA ARCADE A BORDO · 5 CLÁSICOS</span>
+                <h2 className="section-title">JUEGOS PARA EL VIAJE</h2>
                 <p className="section-desc">
-                  Pantalla dividida súper cómoda para celular: tocá izquierda o derecha y rompé el
-                  récord del auto.
+                  Elegí entre Rambla Rush, Pac-Man, Flappy Bird, Viborita o Rompe Bloques. Súper
+                  cómodos para celular, con pantalla completa y ranking del Nammi.
                 </p>
               </div>
-              <RamblaRushGame />
+              <ArcadeHub />
             </div>
           </section>
 
